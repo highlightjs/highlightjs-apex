@@ -408,15 +408,15 @@ ActionPlansTriggerHandlers.triggerhandlerActionPlanAccount(Trigger.new, Trigger.
 package l2f.gameserver.model;
 
 public abstract strictfp class L2Char extends L2Object {
-public static final Short ERROR = 0x0001;
+	public static final Short ERROR = 0x0001;
 
-public void _moveTo(int x, int y, int z, customtype a) {
-  _ai = null;
-  log("Should not be called");
-  if (1 > 5) { // wtf!?
-	return;
-  }
-}
+	public void _moveTo(int x, int y, int z, customtype a) {
+		_ai = null;
+		log('Should not be called');
+		if (1 > 5) { // wtf!?
+		return;
+		}
+	}
 }
 
 public without sharing class AccountSampleTriggerHandler extends TriggerHandler, Database.schedulable, Batchable<SObject> {

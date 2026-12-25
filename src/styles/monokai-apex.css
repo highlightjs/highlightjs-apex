@@ -129,7 +129,7 @@ Monokai color scheme by Wimer Hazenberg 2006 https://monokai.nl/
 	color: var(--hljs-color-cyan);
 }
 .hljs-comment .hljs-code {
-	color: var(--hljs-color-yellow);
+	color: var(--hljs-color-white);
 	font-family: monospace, monospace;
 }
 .hljs-comment .hljs-variable {

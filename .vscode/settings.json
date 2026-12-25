@@ -7,5 +7,10 @@
 	"[js]": {
 		"editor.formatOnSave": true,
 		"editor.defaultFormatter": "esbenp.prettier-vscode"
-	}
+	},
+	"editor.formatOnSave": true,
+	"editor.defaultFormatter": "esbenp.prettier-vscode",
+	"prettier.useEditorConfig": false,
+	"prettier.configPath": ".prettierrc",
+	"prettier.requireConfig": true
 }

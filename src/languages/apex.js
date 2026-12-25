@@ -16,18 +16,14 @@ export default function (hljs) {
   const SPACEPARENS_LOOKAHEAD = /(?=\s*\()/;
   //const PARENS_LOOKAHEAD = /(?=\()/;
   const SPACE = /\s+/;
-  const OPENCURLY = /\{/;
+  const OPENCURLY = /\{\s*/;
   const CLOSECURLY = /\s*\}/;
-  const OPENPARENS = /\(/;
-  const CLOSEPARENS = /\)/;
+  const OPENPARENS = /\(\s*/;
+  const CLOSEPARENS = /\s*\)/;
   //const CURLYORNEWLINE = /\s*(?=\}|\n|$)/;
-  const COMMENT_LEADER = {
-    match: /^\s+\*\s+/,
-    scope: 'comment',
-    relevance: 0
-  };
+
   const URL_RE =
-    /(https?):\/\/[-a-zA-Z0-9+&@#/%?=~_|!:,.;]*[-a-zA-Z0-9+&@#/%=~_|]/;
+    /(http(s)?):\/\/[-a-zA-Z0-9+&@#/%?=~_|!:,.;]*[-a-zA-Z0-9+&@#/%=~_|]/;
 
   const ACCESSOR = /(?<!\?)\./;
   const NULLSAFE = /\?\./;
@@ -57,12 +53,11 @@ export default function (hljs) {
       /\b(\d{4}\-\d{2}\-\d{2})\b/, //date
       /\b0(x|X)[0-9a-fA-F_]+(U|u|L|l|UL|Ul|uL|ul|LU|Lu|lU|lu)?\b/, //hex
       /\b0(b|B)[01_]+(U|u|L|l|UL|Ul|uL|ul|LU|Lu|lU|lu)?\b/, //binary
-      /(-?)\b([0-9]+)?\.[0-9]+((e|E)[0-9]+)?(F|f|D|d|M|m)?\b/, //decimal
+      /\b([0-9]+)?\.[0-9]+((e|E)[0-9]+)?(F|f|D|d|M|m)?\b/, //decimal
       /(-?)\b[0-9]+(e|E)[0-9]+(F|f|D|d|M|m)?\b/, //decimal
       /(-?)\b[0-9]+(F|f|D|d|M|m)\b/, //decimal
       /(-?)\b[0-9]+(U|u|L|l|UL|Ul|uL|ul|LU|Lu|lU|lu)?\b/, //decimal
-      /(-?)(\b0[0-9]+|(\b\d+(\.\d*)?|\.\d+)([eE][-+]?\d+)?)/, // C_NUMBER_MODE
-      /(-?)(\b0[xX][a-fA-F0-9]+|(\b\d+(\.\d*)?|\.\d+)([eE][-+]?\d+)?)/ // C_NUMBER_RE
+      /(-?)(\b0[0-9]+|(\b\d+(\.\d*)?|\.\d+)([eE][-+]?\d+)?)/ // C_NUMBER_MODE
     ),
     relevance: 0
   };
@@ -295,16 +290,15 @@ export default function (hljs) {
   ];
 
   const LITERALS_LIST = ['false', 'true', 'null'];
-  //const LITERALS_MATCH = { match: [/(?<!\.)(?:false|true|null)\b/], scope: 'literal' };
 
   const PUNCTUATION_LIST = [
     ',',
     /;/,
     /(?<=\w)\>/,
     /\<(?=\w)/,
-    /\{|\}/,
     /\(|\)/,
-    /\{|\}/
+    /\{|\}/,
+    /\[|\]/
   ];
 
   const PUNCTUATION_COMMA = { match: /,/, scope: 'punctuation', relevance: 0 };
@@ -447,35 +441,118 @@ export default function (hljs) {
     PUNCTUATION_COMMA
   ];
 
-  const STRINGS_ARRAY = [APOS_STRING
-  //  , MULTI_LINE_STRING
-  ];
-
-  const STRINGS = hljs.inherit(hljs.APOS_STRING_MODE, {
+  const BLOCK_STRING = {
     scope: 'string',
-    relevance: 0
-  });
+    begin: /'''/,
+    end: /'''/,
+    contains: [
+      { match: /\\'/, scope: 'literal', relevance: 0 },
+      { begin: '`', end: '`', scope: 'substr' },
+      {
+        begin: /\$\{/,
+        end: '\}',
+        scope: 'variable',
+        beginScope: 'punctuation',
+        endScope: 'punctuation'
+      }
+    ]
+  };
 
-  const MULTI_LINE_STRING = {
+  const STRINGS = {
     scope: 'string',
     contains: [
       hljs.BACKSLASH_ESCAPE,
-      { match: /\\'/, scope: 'literal', relevance: 0 }
+      { begin: '`', end: '`', scope: 'substr' }
     ],
     variants: [
+      BLOCK_STRING,
       {
-        begin: "'''",
-        end: "'''",
-        relevance: 8
+        begin: /'/,
+        end: /'/,
+        illegal: '\\n',
+        contains: [
+          { begin: '`', end: '`', scope: 'substr' },
+          hljs.BACKSLASH_ESCAPE
+        ]
+      }
+    ]
+  };
+
+  const URL_SCHEME = /[A-Za-z][A-Za-z0-9+.-]*/;
+  const MARKDOWN_LINK = {
+    variants: [
+      // too much like nested array access in so many languages
+      // to have any real relevance
+      {
+        begin: /\[.+?\]\[.*?\]/,
+        relevance: 0
+      },
+      // popular internet URLs
+      {
+        begin: /\[.+?\]\(((data|javascript|mailto):|(?:http|ftp)s?:\/\/).*?\)/,
+        relevance: 2
+      },
+      {
+        begin: regex.concat(/\[.+?\]\(/, URL_SCHEME, /:\/\/.*?\)/),
+        relevance: 2
+      },
+      // relative urls
+      {
+        begin: /\[.+?\]\([./?&#].*?\)/,
+        relevance: 1
+      },
+      // whatever else, lower relevance (might not be a link at all)
+      {
+        begin: /\[.*?\]\(.*?\)/,
+        relevance: 0
+      }
+    ],
+    returnBegin: true,
+    contains: [
+      {
+        // empty strings for alt or link text
+        match: /\[(?=\])/
+      },
+      {
+        className: 'string',
+        relevance: 0,
+        begin: '\\[',
+        end: '\\]',
+        excludeBegin: true,
+        returnEnd: true
+      },
+      {
+        className: 'link',
+        relevance: 0,
+        begin: '\\]\\(',
+        end: '\\)',
+        excludeBegin: true,
+        excludeEnd: true
+      },
+      {
+        className: 'symbol',
+        relevance: 0,
+        begin: '\\]\\[',
+        end: '\\]',
+        excludeBegin: true,
+        excludeEnd: true
       }
     ]
   };
 
   const COMMENT_STRINGS = [
+    BLOCK_STRING,
     { begin: '`', end: '`', scope: 'string' },
-    { begin: /'/, end: /'/, scope: 'string' },
-    { begin: /"/, end: /"/, scope: 'string' },
-    { begin: /'''/, end: /'''/, scope: 'string' }
+    {
+      begin: /'/,
+      end: /'/,
+      scope: 'string',
+      contains: [
+        { begin: '`', end: '`', scope: 'substr' },
+        hljs.BACKSLASH_ESCAPE
+      ]
+    },
+    { begin: /"/, end: /"/, scope: 'string' }
   ];
 
   const COMMENT_LINE = hljs.COMMENT('//', /[$\n]/, { relevance: 0 });
@@ -487,6 +564,9 @@ export default function (hljs) {
 
   const APEXDOC_LINKSEE = /(?:@link|@see)\s+/;
   const APEXDOC_DIVIDER = regex.either('#', ACCESSOR);
+  const APEXDOC_REFERENCE_RE = '[a-zA-Z#_\.0-9]+';
+  const CURLY_LOOKBEHIND = /(?<=\{)/;
+  const NO_PARENS_AHEAD = /(?!\[|\(|\{)/;
 
   // TODO: Rebuild ApexDoc for Summer 26 relesae
   /* const APEX_CLASS_RE = '[A-Z][a-zA-Z_0-9]*';
@@ -531,6 +611,42 @@ export default function (hljs) {
     // markdown
   ]; */
 
+  const COMMENT_LEADER = {
+    match: /(?<=\n\s+)\*(?=\s)/,
+    skip: true,
+    //scope: 'type',
+    relevance: 0
+  };
+
+  const CODE_BLOCK = {
+    //scope: 'codeblock',
+    //begin: /(\{)(?=\s*@code)/,
+    begin: [CURLY_LOOKBEHIND, /\s*/, /(@code)/],
+    //beginScope: 'comment',
+    beginScope: { 3: 'doctag' },
+    end: /\}/,
+    returnEnd: true,
+    subLanguage: 'apex',
+    //end: '@code',
+    //endScope: 'doctag',
+
+    contains: [
+      COMMENT_LEADER,
+      {
+        begin: /\{/,
+        end: /\}/,
+        subLanguage: 'apex',
+        contains: ['self', COMMENT_LEADER] // allow nested () inside our annotation
+      },
+      //      STRINGS,
+      {
+        begin: '//',
+        end: '$',
+        scope: 'comment'
+      }
+    ]
+  };
+
   const APEX_DOX = [
     // https://github.com/no-stack-dub-sack/apexdox-vs-code
     // TODO: Merge ApexDox and ApexDoc for Summer 26
@@ -541,7 +657,7 @@ export default function (hljs) {
       starts: {
         end: /\n/,
         returnEnd: true,
-        subLanguage: ['markdown', 'html']
+        subLanguage: ['markdown']
       }
     }, */
     {
@@ -680,7 +796,6 @@ export default function (hljs) {
         3: 'title.class'
       }
     },
-
     {
       // @see "text-string"
       begin: [OPENCURLY, APEXDOC_LINKSEE, /(?=")/],
@@ -693,7 +808,7 @@ export default function (hljs) {
       beginScope: { 2: 'doctag' },
       end: CLOSECURLY,
       returnEnd: true,
-      subLanguage: ['markdown', 'xml', 'html'],
+      subLanguage: ['markdown', 'html'],
       contains: [
         {
           // URL
@@ -705,8 +820,12 @@ export default function (hljs) {
   ];
 
   const COMMENT_BLOCK = hljs.COMMENT('/\\*', '\\*/', {
+    //const COMMENT_BLOCK = {
     relevance: 0,
     contains: [
+      MARKDOWN_LINK,
+      COMMENT_LEADER,
+      { match: URL_RE, scope: 'link' },
       {
         // Use up <br> tags in ApexDox
         match: '<br>',
@@ -717,28 +836,15 @@ export default function (hljs) {
         begin: /\w+@/,
         relevance: 0
       },
-      /* {
-        match: [
-          /@(?:exception|throws)/,
-          SPACE,
-          /\S+\b/
-          //regex.concat(APEX_IDENT_RE, ACCESSOR, APEX_IDENT_RE)
-        ],
-        scope: {
-          1: 'doctag',
-          3: 'title.class'
-        },
-        relevance: 0
-      }, */
+      CODE_BLOCK,
       {
-        match: [/@(?:exception|throws)/, SPACE, APEX_IDENT_RE],
+        match: [/@(?:exception|throws)/, SPACE, APEXDOC_REFERENCE_RE],
         scope: { 1: 'doctag', 3: 'title.class' },
         relevance: 0
       },
       /******* LINK and SEE ***********/
-      APEX_DOX,
-      OFFICIAL_APEXDOC,
-
+      /* APEX_DOX,
+      OFFICIAL_APEXDOC, */
       {
         // Handle `@param` to highlight the parameter name following
         // after.
@@ -748,24 +854,17 @@ export default function (hljs) {
         contains: [
           {
             scope: 'variable',
-            variants: [{ match: APEX_IDENT_RE }],
+            //variants: [{ match: APEX_IDENT_RE }],
+            match: APEX_IDENT_RE,
             endsParent: true
           }
         ]
       },
-
-      {
-        // various strings
-        variants: COMMENT_STRINGS,
-        contains: [hljs.BACKSLASH_ESCAPE],
-        relevance: 0
-      },
+      COMMENT_STRINGS,
       {
         // version numbers
-        begin: /[0-9]+\.[0-9]+/,
-        end: /\.*\s+/,
-        scope: 'number',
-        excludeEnd: true
+        match: /\b([0-9]+\.)?[0-9]+\.[0-9]+(\-\w+)*\b/,
+        scope: 'number'
       },
       {
         // #YYYY-MM-DD# (ISO-Date) or #M/D/YYYY# (US/Euro-Date)
@@ -773,36 +872,11 @@ export default function (hljs) {
         scope: 'literal'
       },
       {
-        begin: [OPENCURLY, '@code'],
-        beginScope: { 2: 'doctag' },
-        starts: {
-          end: CLOSECURLY,
-          //endScope: 'punctuation',
-          contains: [
-            COMMENT_LEADER,
-            { begin: OPENCURLY, end: CLOSECURLY, skip: true }
-          ],
-          subLanguage: ['apex', 'xml', 'javascript', 'html']
-        }
-      },
-      {
-        // any other doctag with a curly brace
-        begin: [OPENCURLY, ANNOTATION_RE],
-        beginScope: { 2: 'doctag' },
-        end: CLOSECURLY
-        //endScope: 'punctuation'
-        //contains: [{scope: 'code', endsWithParent: true}],
-        //returnEnd: true,
-        //scope: 'code'
-        //subLanguage: ['apex', 'xml', 'javascript', 'bash']
-      },
-      {
         // remaining doctags
         match: ANNOTATION_RE,
         scope: 'doctag',
         relevance: 0
-      },
-      COMMENT_LEADER
+      }
     ]
   });
 
@@ -880,9 +954,27 @@ export default function (hljs) {
   const EXCEPTION = {
     // Various Apex Exception types
     match: [/\b[a-zA-Z0-9\.]*Exception/, SPACE, APEX_IDENT_RE],
-    scope: { 1: 'type', 3: 'variable' },
+    scope: { 1: 'title.class', 3: 'variable' },
     relevance: 0
   };
+
+  const CATCH = {
+    scope: 'catchblock',
+    begin: /\bcatch\b/,
+    beginScope: 'keyword',
+    end: /(?=\{)/,
+    //endScope: 'punctuation',
+    //returnEnd: true,
+    contains: [
+      EXCEPTION,
+      {
+        match: APEX_IDENT_WORD_RE,
+        scope: 'variable'
+      }
+    ],
+    relevance: 2
+  };
+
   const VAR_ASSIGN = [
     {
       // mynum =
@@ -917,13 +1009,20 @@ export default function (hljs) {
   };
 
   const PARAMS_CALL = {
+    scope: 'params_call',
     begin: OPENPARENS,
     beginScope: 'punctuation',
     end: CLOSEPARENS,
     endScope: 'punctuation',
     relevance: 0,
     keywords: KEYWORDS,
-    contains: []
+    contains: [
+      STRINGS,
+      {
+        match: [APEX_IDENT_WORD_RE, /(?!')/],
+        scope: { 1: 'variable' }
+      }
+    ]
   };
 
   const METHOD_CALL = [
@@ -932,19 +1031,22 @@ export default function (hljs) {
       scope: { 2: 'title.function.invoke' },
       relevance: 1,
       contains: [...DOT_NOTATION],
+      // illegal: '\\b' + regex.any(KEYWORD_LIST) + '\\b',
       starts: PARAMS_CALL
-    },
-    {
+    }
+    /* {
       match: [
-        /^\s*/,
+
         noneOf(...KEYWORD_LIST),
+        SPACE,
         APEX_IDENT_RE,
         SPACEPARENS_LOOKAHEAD
       ],
-      scope: { 3: 'title.function.invoke' },
+      scope: { 3: 'title.function.invoke1' },
       relevance: 1,
+      illegal: regex.either(KEYWORD_LIST),
       starts: PARAMS_CALL
-    }
+    } */
   ];
 
   PARAMS_CALL.contains = [
@@ -1419,9 +1521,9 @@ export default function (hljs) {
     /\bmergesort\(/,
     /\bvar\s+env\b/,
     /\bdef\b\s\W:/,
-    /"[^"]+"/, // Quote_string_mode
+    /"[^"]+"/ // Quote_string_mode
     // /@\w+\[\w+\]/ //moonscript
-    /\(\*|\*\)/ //mathematica, ocaml
+    // /\(\*|\*\)/ //mathematica, ocaml
   ];
 
   const APEX_PARTS = [
@@ -1433,6 +1535,7 @@ export default function (hljs) {
     COLLECTIONS,
     DECLARATIONS,
     DML_OPERATIONS,
+    //CATCH,
     EXCEPTION,
     FOR_LOOP,
     METHOD_CALL,
@@ -1447,7 +1550,8 @@ export default function (hljs) {
     PUNCTUATION, // includes comma
     DOT_NOTATION,
     THIS,
-    PROPERTY
+    PROPERTY,
+    COMMENT_LEADER
     //hljs.UPPER_CASE_CONSTANT
     // the last coloring to do is to eat the unclaimed variables
     /* {

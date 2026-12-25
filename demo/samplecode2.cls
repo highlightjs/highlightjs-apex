@@ -60,6 +60,26 @@
  * @since 0.1.0
  */
 global with sharing class GeolocationService {
+
+   /**
+   * Specifications for the GeolocationService
+   * @author Jane Devington
+   * @version 0.2.0
+   * @see GeolocationService
+   * @since 0.1.0
+   * @param country The country name or code (e.g., "USA").
+   */
+  @InvocableMethod(label='Create Action Plan From Template' description='Takes a Template Name/Id and Record Id and makes an Action Plan for that record.' category=77)
+  public static List<Id> makeActionPlanFromTemplate(List<CreateActionPlanRequest> requests) {
+    List<Id> resultIDs = new List<Id>();
+
+    Set<String> templateNamesOrIDs = new Set<String>();
+    for (CreateActionPlanRequest r : requests) {
+      templateNamesOrIDs.add(r.templateNameOrID);
+    }
+
+  }
+
 	public void method() {
 		ChatterAnswers.Decimal.run();
 		Decimal.run();
@@ -79,7 +99,6 @@ global with sharing class GeolocationService {
 			this.longitude = lon;
 		}
 	}
-
 
   /**
    * Converts a full address string to approximate latitude
@@ -104,7 +123,7 @@ global with sharing class GeolocationService {
    */
   @Deprecated
   global static Coordinates convertAddressToCoordinates(String fullAddress) {
-    String newCustomerJson = '''
+    /* String newCustomerJson = '''
       {
           "Name" : "John Doe",
           "Type" : "New Customer",
@@ -117,7 +136,7 @@ global with sharing class GeolocationService {
       }''';
      String thrownMessage = '''The method `GeolocationService.convertAddressToCoordinates(String fullAddress)` is deprecated. 
         Please use `GeolocationService.geocodeAddress(String street, String city, String state, String postalCode, String country)` 
-        for all new and existing address-to-coordinate conversions to ensure better accuracy and reliability.'''; 
+        for all new and existing address-to-coordinate conversions to ensure better accuracy and reliability.''';  */
     throw new DeprecatedMethodCalledException(
       'The method `GeolocationService.convertAddressToCoordinates(String fullAddress)` is deprecated. ' +
         'Please use `GeolocationService.geocodeAddress(String street, String city, String state, String postalCode, String country)` ' +
@@ -172,143 +191,8 @@ global with sharing class GeolocationService {
    */
   global class DeprecatedMethodCalledException extends Exception {
   }
-}
 
-/**
- * Specifications for the GeolocationService
- * @author Jane Devington
- * @version 0.2.0
- * @see GeolocationService
- * @since 0.1.0
- */
-@IsTest
-private class GeolocationServiceTest {
-  /**
-   * Verifies that known addresses are correctly geocoded to their expected coordinates.
-   * @see GeolocationService#geocodeAddress(
-   * String street,
-   * String city)
-   */
-  @IsTest
-  private static void validAddressShouldReturnCorrectCoordinates() {
-    String street = '415 Mission Street';
-    String city = 'San Francisco';
-
-    GeolocationService.Coordinates coords;
-    Test.startTest();
-    coords = GeolocationService.geocodeAddress(
-      street,
-      city,
-      state,
-      postalCode,
-      country
-    );
-    Test.stopTest();
-
-    Assert.isNotNull(
-      coords,
-      'Coordinates should not be null for a valid address.'
-    );
-    Assert.areEqual(
-      37.785834,
-      coords.latitude,
-      'Latitude should match for Salesforce tower.'
-    );
-    Assert.areEqual(
-      -122.406417,
-      coords.longitude,
-      'Longitude should match for Salesforce tower.'
-    );
-  }
-
-  /**
-   * Verifies that calling the geocodeAddress with missing required parameters
-   * throws a GeocodingException.
-   * @see GeolocationService#geocodeAddress(
-   * String street,
-   * String city,
-   * String state,
-   * String postalCode,
-   * String country)
-   * @see GeolocationService#GeocodingException
-   */
-  @IsTest
-  private static void missingRequiredParametersShouldThrowGeocodingException() {
-    String street = ''; // Missing
-    String city = 'San Francisco';
-    String state = 'CA';
-    String postalCode = 94105;
-    String country = 'USA';
-
-    Test.startTest();
-    Boolean caughtException = false;
-    try {
-      GeolocationService.geocodeAddress(
-        street,
-        city,
-        state,
-        postalCode,
-        country
-      );
-    } catch (GeolocationService.GeocodingException e) {
-      caughtException = true;
-      Assert.areEqual(
-        'Street, City, and Postal Code are required for geocoding.',
-        e.getMessage(),
-        'Exception message should indicate missing required fields.'
-      );
-    }
-    Test.stopTest();
-
-    Assert.isTrue(
-      caughtException,
-      'GeocodingException should have been thrown for missing street.'
-    );
-  }
-
-  /**
-   * Verifies that calling the deprecated method throws a
-   * DeprecatedMethodCalledException.
-   * @see GeolocationService#convertAddressToCoordinates(String address)
-   * @see GeolocationService#DeprecatedMethodCalledException
-   */
-  @IsTest
-  private static void deprecatedMethodCallShouldThrowDeprecatedMethodCalledException() {
-    String oldAddress = '123 Deprecated Lane';
-
-    Test.startTest();
-    Boolean caughtException = false;
-    try {
-      GeolocationService.convertAddressToCoordinates(
-        oldAddress
-      );
-    } catch (GeolocationService.DeprecatedMethodCalledException e) {
-      caughtException = true;
-      Assert.isTrue(
-        e.getMessage().contains('is deprecated'),
-        'Exception message should indicate deprecation.'
-      );
-    }
-    Test.stopTest();
-
-    Assert.isTrue(
-      caughtException,
-      'DeprecatedMethodCalledException should have been thrown.'
-    );
-  }
-}
-
-@InvocableMethod
-    (label='Create Action Plan From Template' description='Takes a Template Name/Id and Record Id and makes an Action Plan for that record.' category=77)
-    global static List<Id> makeActionPlanFromTemplate(List<CreateActionPlanRequest>; requests) {
-      List<Id> resultIDs = new List<Id>();
-
-      Set<String> templateNamesOrIDs = new Set<String>();
-      for (CreateActionPlanRequest r : requests) {
-        templateNamesOrIDs.add(r.templateNameOrID);
-      }
-
-    }
+ 
 
 /**
  * @description Given an sObject and `RecordType` DeveloperName, return the `RecordType` Name
@@ -319,9 +203,10 @@ private class GeolocationServiceTest {
  * @example
  * RecordTypes.getRecordTypeNameFromDevName('Account','Person_Account')
  */
+public static void getRecordTypeNameFromDevName(String s1, String s2){
 Map<Id, CustomObject__c> myMap = new Map<Id, CustomObject__c>(
 [SELECT Id, AccountId, MAX(Amount) FROM CustomObject__c WHERE Id NOT IN :newRecordsMap?.keySet()]);
-    Map<Id, String> myMap = new Map<Id, String>{a => b, c => d};
+  myMap = new Map<Id, String>{a => b, c => d};
 
     delete myAccount;
     Account a;
@@ -330,7 +215,6 @@ Map<Id, CustomObject__c> myMap = new Map<Id, CustomObject__c>(
 
     Integer myInt = 8 - 7++;
 
-    public List<String> myString { get; set; }
 
     List<Opportunity> opps = [SELECT Id FROM Opportunity WHERE Id NOT IN :newRecordsMap.keySet()];
     List<Opportunity> opps = [SELECT Id FROM Opportunity WHERE Id NOT IN :myMethod()];
@@ -340,15 +224,18 @@ Map<Id, CustomObject__c> myMap = new Map<Id, CustomObject__c>(
     acctid = System.currentPageReference().getParameters().get('Id');
     System.assert(true);
     System.requestVersion();
+}
+    public List<String> myString { get; set; }
 
-    @IsTest
     private without sharing class myTestClass {
+
+      public myTestClass(){
+      Map<Id, String> myMap;
       myMap?.get('Id');
-    }
+
     System.URL.getCurrentRequestUrl();
     URL.getCurrentRequestUrl();
 
-    public List<SelectOption> recordTypes { get; private set; }
 
     Database.insert(myAccounts, false, AccessLevel.USER_MODE);
     delete myAccount;
@@ -369,7 +256,9 @@ Map<Id, CustomObject__c> myMap = new Map<Id, CustomObject__c>(
 				'FROM Contact WHERE AccountId = :acctid ORDER BY ' +
 				String.escapeSingleQuotes(SortFullExp) +
 				' NULLS LAST LIMIT 1000';
-
+      }
+    public List<SelectOption> recordTypes { get; private set; }
+    }
     /**
      * @author {@link [David Schach](https://github.com/dschach)} test@email.com
      * For full license text, see the LICENSE file in the repo root or https://opensource.org/licenses/MIT
@@ -702,12 +591,6 @@ Map<Id, CustomObject__c> myMap = new Map<Id, CustomObject__c>(
     }
   }
 
-  trigger APAccount on Account(before delete, after undelete) {
-    ActionPlansTriggerHandlers.triggerhandlerActionPlanAccount(Trigger.new, Trigger.old, Trigger.newMap, Trigger.oldMap, Trigger.operationType);
-      ActionPlansTriggerHandlers.actionPlansSObjectTriggerHandler('Account');
-  }
-
-
   public without sharing class AccountSampleTriggerHandler extends TriggerHandler, Database.schedulable, Batchable<SObject> {
     private List<Account> newRecords;
     private List<Account> oldRecords;
@@ -824,5 +707,5 @@ Map<Id, CustomObject__c> myMap = new Map<Id, CustomObject__c>(
   }
 
   
-  
+}
   

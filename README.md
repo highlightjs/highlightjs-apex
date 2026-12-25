@@ -4,8 +4,8 @@
 
 [![NPM](https://nodei.co/npm/highlightjs-apex.png)](https://www.npmjs.com/package/highlightjs-apex)
 
-![Salesforce Version](https://img.shields.io/badge/Spring_'26-0d9dda?style=flat&logo=salesforce&logoColor=white&label=Salesforce%20Release)
-![Salesforce API](https://img.shields.io/badge/66.0-0d9dda?style=flat&logo=salesforce&logoColor=white&label=Salesforce%20API)
+![Salesforce Version](https://img.shields.io/badge/Winter_27-0d9dda?style=flat&logo=salesforce&logoColor=white&label=Salesforce%20Release)
+![Salesforce API](https://img.shields.io/badge/68.0-0d9dda?style=flat&logo=salesforce&logoColor=white&label=Salesforce%20API)
 [![npm version](https://img.shields.io/npm/v/highlightjs-apex)](https://www.npmjs.com/package/highlightjs-apex)
 [![npm downloads](https://img.shields.io/npm/dt/highlightjs-apex)](https://www.npmjs.com/package/highlightjs-apex)
 ![install size](https://badgen.net/packagephobia/install/highlightjs-apex)
@@ -46,9 +46,7 @@ For more details see [Highlight.js main page](https://github.com/highlightjs/hig
 <script type="text/javascript" src="/path/to/apex.min.js"></script>
 <!-- <link rel="stylesheet" href="https://unpkg.com/highlightjs/styles/vs.css" /> -->
 <!-- Use any stylesheet you'd like - though Apex developers may want to use the custom theme based on MavensMate's Monokai -->
-<link
-	rel="stylesheet"
-	href="https://cdn.jsdelivr.net/npm/highlightjs-apex/src/styles/monokai-apex.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlightjs-apex/src/styles/monokai-apex.css" />
 
 <script type="text/javascript">
 	hljs.highlightAll();
@@ -77,9 +75,7 @@ To skip highlighting of a code block completely, use the `nohighlight` class:
 
 ```html
 <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release/build/highlight.min.js"></script>
-<script
-	type="text/javascript"
-	src="https://cdn.jsdelivr.net/npm/highlightjs-apex/dist/apex.min.js"></script>
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/highlightjs-apex/dist/apex.min.js"></script>
 ```
 
 - More info: <https://www.jsdelivr.com/>
@@ -88,9 +84,7 @@ To skip highlighting of a code block completely, use the `nohighlight` class:
 
 ```html
 <script src="https://unpkg.com/@highlightjs/cdn-assets@11.9.0/highlight.min.js"></script>
-<script
-	type="text/javascript"
-	src="https://unpkg.com/highlightjs-apex/dist/apex.min.js"></script>
+<script type="text/javascript" src="https://unpkg.com/highlightjs-apex/dist/apex.min.js"></script>
 ```
 
 - More info: <https://unpkg.com/>
