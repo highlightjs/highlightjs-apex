@@ -808,24 +808,32 @@ function apex_default(hljs) {
       relevance: 0
     }
   ];
+  const DOC_TAG = {
+    scope: "doctag",
+    match: /(?<![\w.])@[a-z][\w-]*/,
+    relevance: 0
+  };
+  const DOC_BRACE_TAGS = [
+    {
+      // `{@code ...}`
+      begin: [/\{\s*/, /@code\b/],
+      beginScope: { 2: "doctag" },
+      end: /\}|(?=\*\/)/,
+      contains: [DOC_CODE],
+      relevance: 0
+    },
+    {
+      // `{@literal ...}`: the text has no other meaning.
+      begin: [/\{\s*/, /@literal\b/],
+      beginScope: { 2: "doctag" },
+      end: /\}|(?=\*\/)/,
+      relevance: 0
+    }
+  ];
   const COMMENT_BLOCK = hljs.COMMENT(/\/\*/, /\*\//, {
     contains: [
       SPACES,
-      {
-        // `{@code ...}`
-        begin: [/\{\s*/, /@code\b/],
-        beginScope: { 2: "doctag" },
-        end: /\}|(?=\*\/)/,
-        contains: [DOC_CODE],
-        relevance: 0
-      },
-      {
-        // `{@literal ...}`: the text has no other meaning.
-        begin: [/\{\s*/, /@literal\b/],
-        beginScope: { 2: "doctag" },
-        end: /\}|(?=\*\/)/,
-        relevance: 0
-      },
+      ...DOC_BRACE_TAGS,
       {
         // `@example`, alone on its line, with code below it. If `{@code` is on
         // the next line, the rule for `{@code` highlights the code.
@@ -836,12 +844,7 @@ function apex_default(hljs) {
         relevance: 0
       },
       ...DOC_REFERENCES,
-      {
-        // All other tags. The `@` of an email address is not a tag.
-        scope: "doctag",
-        match: /(?<![\w.])@[a-z][\w-]*/,
-        relevance: 0
-      },
+      DOC_TAG,
       {
         // `[label](URL)`
         match: [/\[/, /[^[\]\n]+/, /\]\(/, /[^()\s]+/, /\)/],
@@ -1002,12 +1005,9 @@ function apex_default(hljs) {
     },
     { scope: "meta", match: `@${name}\\b`, relevance }
   ];
+  const APEX_ANNOTATIONS = "(?:AuraEnabled|future|InvocableMethod|InvocableVariable|IsTest|NamespaceAccessible|RemoteAction|TestSetup|TestVisible)";
   const ANNOTATIONS = [
-    // Annotations that are only in Apex
-    ...annotation(
-      "(?:AuraEnabled|future|InvocableMethod|InvocableVariable|IsTest|NamespaceAccessible|RemoteAction|TestSetup|TestVisible)",
-      10
-    ),
+    ...annotation(APEX_ANNOTATIONS, 10),
     ...annotation(`(?!Override\\b)${IDENT}`, 0)
   ];
   const TRIGGER_DECLARATION = {
@@ -1226,6 +1226,14 @@ function apex_default(hljs) {
     SEMICOLON,
     DOT
   ];
+  const DOC_ARGUMENT = {
+    ...LONE_NAME,
+    match: regex.concat(
+      /(?<=\w\((?:(?:[^()\n]|\([^()\n]*\)){0,200},)?[ \t]*)/,
+      LONE_NAME.match,
+      /(?=[ \t]*[,)])/
+    )
+  };
   const DOC_BLOCK = {
     begin: /\{/,
     beginScope: "punctuation",
@@ -1236,15 +1244,19 @@ function apex_default(hljs) {
   };
   DOC_CODE.contains = [
     COMMENT_LEADER,
+    ...DOC_BRACE_TAGS,
+    {
+      // `{@link Foo}` in code. An annotation after a `{` is not a tag.
+      begin: `\\{(?=@(?!${APEX_ANNOTATIONS}\\b)[a-z])`,
+      end: /\}|(?=\*\/)/,
+      contains: [...DOC_REFERENCES, DOC_TAG],
+      relevance: 0
+    },
     // `<br>` tags for ApexDox
     { scope: "comment", match: /<br\s*\/?>/, relevance: 0 },
     hljs.COMMENT(/\/\//, /$|(?=\*\/)/, { contains: [SPACES], relevance: 0 }),
     ...APEX_PARTS.map(
-      (mode) => (
-        // Members and lone names keep the color of the comment, because the text
-        // after `@example` can have normal words.
-        mode === LONE_NAME || MEMBERS.includes(mode) ? { ...mode, scope: void 0 } : mode
-      )
+      (mode) => mode === LONE_NAME ? DOC_ARGUMENT : MEMBERS.includes(mode) ? { ...mode, scope: void 0 } : mode
     ),
     DOC_BLOCK
   ];
