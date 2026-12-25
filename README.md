@@ -42,25 +42,20 @@ Simply load this module after loading Highlight.js. You'll use the minified vers
 For more details see [Highlight.js main page](https://github.com/highlightjs/highlight.js#highlightjs).
 
 ```html
+<link rel="stylesheet" href="/path/to/styles/monokai-apex.css" />
 <script type="text/javascript" src="/path/to/highlight.min.js"></script>
 <script type="text/javascript" src="/path/to/apex.min.js"></script>
-<!-- <link rel="stylesheet" href="https://unpkg.com/highlightjs/styles/vs.css" /> -->
-<!-- Use any stylesheet you'd like - though Apex developers may want to use the custom theme based on MavensMate's Monokai -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlightjs-apex/src/styles/monokai-apex.css" />
-
 <script type="text/javascript">
 	hljs.highlightAll();
 </script>
 ```
 
-This will find and highlight code inside of `<pre><code>` tags; it tries to detect the language automatically. If automatic detection doesn’t work for you, you can specify the language in the `class` attribute:
+You can use any stylesheet. Apex developers may want to use the custom theme in this repository, `src/styles/monokai-apex.css`, which is based on MavensMate's Monokai.
+
+This will find and highlight code inside of `<pre><code>` tags; it tries to detect the language automatically. If automatic detection doesn’t work for you, or you simply prefer to be explicit, you can specify the language in the `class` attribute:
 
 ```html
-<pre>
-    <code class="language-apex">
-    ...
-    </code>
-</pre>
+<pre><code class="language-apex">...</code></pre>
 ```
 
 #### Ignoring a Code Block
@@ -71,35 +66,89 @@ To skip highlighting of a code block completely, use the `nohighlight` class:
 <pre><code class="nohighlight">...</code></pre>
 ```
 
-### Using directly from jsDelivr
+### Using directly from the jsDelivr CDN
+
+Common JS:
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release/build/highlight.min.js"></script>
-<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/highlightjs-apex/dist/apex.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlightjs-apex/src/styles/monokai-apex.css" />
+<script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.13.0/build/highlight.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/highlightjs-apex/dist/apex.min.js"></script>
+<script>
+	hljs.highlightAll();
+</script>
+```
+
+ES6 Modules:
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlightjs-apex/src/styles/monokai-apex.css" />
+<script type="module">
+	import hljs from 'https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.13.0/build/es/highlight.min.js';
+	import hljsApex from 'https://cdn.jsdelivr.net/npm/highlightjs-apex/dist/apex.es.min.js';
+
+	hljs.registerLanguage('apex', hljsApex);
+	hljs.highlightAll();
+</script>
 ```
 
 - More info: <https://www.jsdelivr.com/>
 
 ### Using directly from the unpkg CDN
 
+Common JS:
+
 ```html
-<script src="https://unpkg.com/@highlightjs/cdn-assets@11.9.0/highlight.min.js"></script>
-<script type="text/javascript" src="https://unpkg.com/highlightjs-apex/dist/apex.min.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/highlightjs-apex/src/styles/monokai-apex.css" />
+<script src="https://unpkg.com/@highlightjs/cdn-assets@11.13.0/highlight.min.js"></script>
+<script src="https://unpkg.com/highlightjs-apex/dist/apex.min.js"></script>
+<script>
+	hljs.highlightAll();
+</script>
+```
+
+ES6 Modules:
+
+```html
+<link rel="stylesheet" href="https://unpkg.com/highlightjs-apex/src/styles/monokai-apex.css" />
+<script type="module">
+	import hljs from 'https://unpkg.com/@highlightjs/cdn-assets@11.13.0/es/highlight.min.js';
+	import hljsApex from 'https://unpkg.com/highlightjs-apex/dist/apex.es.min.js';
+
+	hljs.registerLanguage('apex', hljsApex);
+	hljs.highlightAll();
+</script>
 ```
 
 - More info: <https://unpkg.com/>
 
+**Note:** The CDN-hosted `highlight.min.js` file has the common languages, not every language. To get all the core languages and Apex, use the npm packages below.
+
 ### With Node or another build system
 
-If you're using Node / Webpack / Rollup / Browserify, etc, install Highlight.js and this module, then register the language with Highlight.js.
+If you're using Node / Webpack / Rollup / Browserify, etc, simply load the grammar module, then register it with Highlight.js.
 
 ```bash
 npm install highlight.js highlightjs-apex
+# or
+yarn add highlight.js highlightjs-apex
 ```
 
-With ES modules:
+CommonJS:
 
 ```javascript
+// load the library and ALL core languages
+var hljs = require('highlight.js');
+var hljsApex = require('highlightjs-apex');
+
+hljs.registerLanguage('apex', hljsApex);
+hljs.highlightAll();
+```
+
+ESM:
+
+```javascript
+// load the library and ALL core languages
 import hljs from 'highlight.js';
 import hljsApex from 'highlightjs-apex';
 
@@ -107,14 +156,16 @@ hljs.registerLanguage('apex', hljsApex);
 hljs.highlightAll();
 ```
 
-With CommonJS:
+#### Node.js on the Server
+
+`highlightAll` needs a web page. On a server, use `highlight` to get the HTML:
 
 ```javascript
-const hljs = require('highlight.js');
-const hljsApex = require('highlightjs-apex');
+var hljs = require('highlight.js');
+var hljsApex = require('highlightjs-apex');
 
 hljs.registerLanguage('apex', hljsApex);
-hljs.highlightAll();
+var html = hljs.highlight('Account acct = new Account();', { language: 'apex' }).value;
 ```
 
 ### Styles
