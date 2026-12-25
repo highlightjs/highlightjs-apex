@@ -72,7 +72,7 @@ Common JS:
 
 ```html
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlightjs-apex/src/styles/monokai-apex.css" />
-<script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.13.0/build/highlight.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release/build/highlight.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/highlightjs-apex/dist/apex.min.js"></script>
 <script>
 	hljs.highlightAll();
