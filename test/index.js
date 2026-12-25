@@ -446,6 +446,7 @@ describe('Apex detection', () => {
 
   for (const file of [
     'TestExample.cls',
+    'newSyntax2026.cls',
     'samplecode.cls',
     'trigger.trigger',
     'soqlsamples.soql'
