@@ -848,9 +848,9 @@ export default function (hljs) {
       begin: [
         /@(?:see|link)/,
         /[ \t]+/,
-        `(?:${IDENT}(?:\\.${IDENT}){0,5}?)?`,
-        /[#.]?/,
-        IDENT,
+        `(?:${IDENT}(?:\\.${IDENT}){0,5}?(?=[.#]))?`,
+        /\.?/,
+        `#?${IDENT}`,
         /[ \t]*\(/
       ],
       beginScope: {
@@ -869,15 +869,9 @@ export default function (hljs) {
         /@(?:see|link)/,
         /[ \t]+/,
         `(?:${DOTTED_IDENT})?`,
-        /#/,
-        `${IDENT}(?:\\[\\d+\\])?`
+        `#${IDENT}(?:\\[\\d+\\])?`
       ],
-      scope: {
-        1: 'doctag',
-        3: 'title.class',
-        4: 'punctuation',
-        5: 'title.function'
-      },
+      scope: { 1: 'doctag', 3: 'title.class', 4: 'title.function' },
       relevance: 0
     },
     {

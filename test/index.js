@@ -262,7 +262,7 @@ describe('Colors of the theme monokai-apex.css', () => {
     ],
     'a method reference in a comment': [
       '/** @see Outer#run */',
-      { Outer: 'green', '#': 'white', run: 'green' }
+      { Outer: 'green', '#': 'green', run: 'green' }
     ],
     'extends and implements': [
       'class A extends Base implements Queueable {',

@@ -12,6 +12,7 @@
  * List<String> notes)
  * @see AccountManager#createAccount(String, Integer)
  * @see https://developer.salesforce.com
+ * @see newMethod()
  * @see "Apex Developer Guide"
  * @deprecated Use {@link #newMethod} or {@link AccountManager#newMethod(Id)}.
  * The text {@literal <script>'} is not code.
