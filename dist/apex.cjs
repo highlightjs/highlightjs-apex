@@ -459,18 +459,23 @@ function apex_default(hljs) {
     match: /\$\{[^{}'\n]*\}/,
     relevance: 0
   };
+  const TEMPLATE_ESCAPE = {
+    scope: "char.escape",
+    match: /\$\$(?=\{)/,
+    relevance: 0
+  };
   const BLOCK_STRING = {
     scope: "string",
     begin: /'''/,
     end: /'''/,
-    contains: [ESCAPE, TEMPLATE_VARIABLE],
+    contains: [ESCAPE, TEMPLATE_ESCAPE, TEMPLATE_VARIABLE],
     relevance: 0
   };
   const STRING = {
     scope: "string",
     begin: /'(?=(?:[^'\\\n]|\\.)*')/,
     end: /'/,
-    contains: [ESCAPE, TEMPLATE_VARIABLE],
+    contains: [ESCAPE, TEMPLATE_ESCAPE, TEMPLATE_VARIABLE],
     relevance: 0
   };
   const STRINGS = [BLOCK_STRING, STRING];
@@ -914,6 +919,7 @@ function apex_default(hljs) {
     TYPE_ARGS,
     ...NAMESPACES,
     APEX_CALL,
+    { scope: "literal", match: words(LITERALS_LIST), relevance: 0 },
     { scope: "variable", match: IDENT, relevance: 0 },
     OPERATORS,
     DOT,
@@ -937,13 +943,17 @@ function apex_default(hljs) {
   const SOQL_BIND = {
     begin: /:\s*(?=[a-z('])(?!(?:LAST|NEXT)_N_)/,
     beginScope: "operator",
-    end: /(?=[\s,)\]])/,
+    end: /(?=[,)\]]|\s(?!\s*\??\.))/,
     contains: [...BIND_GROUPS, ...BIND_PARTS],
     relevance: 0
   };
+  const SPACE_OR_COMMENTS = /(?:\s|\/\/[^\n]*\n|\/\*(?:[^*]|\*(?!\/))*\*\/)*/;
   const SOQL_QUERY = {
     scope: "soql",
-    begin: /\[(?=\s*(?:SELECT|FIND)\b)/,
+    begin: regex.concat(
+      /\[/,
+      regex.lookahead(regex.concat(SPACE_OR_COMMENTS, /(?:SELECT|FIND)\b/))
+    ),
     beginScope: "punctuation",
     end: /\]/,
     endScope: "punctuation",
@@ -960,10 +970,18 @@ function apex_default(hljs) {
         match: [/\bFROM/, SPACE, IDENT, /\.?/, `(?:${IDENT})?`],
         scope: { 1: "keyword", 3: "type", 4: "punctuation", 5: "type" }
       },
+      { scope: "keyword", match: /\bSET\s+OPTIONS\b/ },
+      {
+        // The name in `WITH Name(key = value)`. The name in
+        // `WITH SNIPPET (target_length = 120)` is a keyword.
+        scope: "title.function",
+        match: `\\b(?!${words(SOQL_KEYWORDS, SOQL_OPERATORS)})${IDENT}(?=\\s*\\(\\s*${IDENT}\\s*=)`
+      },
       {
         scope: "title.function",
         match: regex.either(
           /\b(?:GROUP|ORDER)\s+BY\b/,
+          /\bFORMULA(?=\s*\()/,
           `(?<!\\.)${words(SOQL_DATE_SELECT_FUNCTIONS, SOQL_FUNCTIONS)}`
         )
       },
