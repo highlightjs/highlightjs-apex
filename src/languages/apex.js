@@ -838,6 +838,35 @@ export default function (hljs) {
     relevance: 0
   };
 
+  // The same, for code that starts with a tag, such as `<div>` or `<apex:page>`.
+  // `<br>` is a line break of ApexDox, so it does not start HTML code.
+  const DOC_MARKUP = {
+    scope: 'code',
+    begin: /(?=\s*(?:\*\s*)*<(?!br\b)[a-z!])/,
+    endsWithParent: true,
+    excludeEnd: true,
+    subLanguage: 'xml',
+    contains: [
+      COMMENT_LEADER,
+      {
+        // a tag of your own, such as `@custom`, at the start of a line
+        scope: 'doctag',
+        match: /(?<=^[ \t]*\*[ \t]*)@[a-z][\w-]*/,
+        relevance: 0
+      },
+      {
+        // `{!name}`: a `}` ends `{@code`, so match the `{` and `}` in pairs.
+        begin: /\{/,
+        end: /\}|(?=\*\/)/,
+        skip: true,
+        subLanguage: 'xml',
+        contains: ['self', COMMENT_LEADER],
+        relevance: 0
+      }
+    ],
+    relevance: 0
+  };
+
   // `(String street, String city)` or `(String, String)`
   const DOC_REFERENCE_PARAMS = [
     COMMENT_LEADER,
@@ -916,7 +945,7 @@ export default function (hljs) {
       begin: [/\{\s*/, /@code\b/],
       beginScope: { 2: 'doctag' },
       end: /\}|(?=\*\/)/,
-      contains: [DOC_CODE],
+      contains: [DOC_MARKUP, DOC_CODE],
       relevance: 0
     },
     {
@@ -938,7 +967,7 @@ export default function (hljs) {
         begin: /(?<![\w.])@example(?=[ \t]*$)(?![ \t]*\n[ \t]*\*?[ \t]*\{@)/,
         beginScope: 'doctag',
         end: `(?=^[ \\t]*\\*?${DOC_TAG_AHEAD})|(?=\\*\\/)`,
-        contains: [DOC_CODE],
+        contains: [DOC_MARKUP, DOC_CODE],
         relevance: 0
       },
       ...DOC_REFERENCES,

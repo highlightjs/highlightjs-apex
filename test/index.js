@@ -394,6 +394,44 @@ describe('Colors of the theme monokai-apex.css', () => {
   }
 });
 
+describe('HTML and Visualforce in a comment', () => {
+  const theme = parseTheme('');
+  const textOf = (html) =>
+    paint(html, theme)
+      .map(({ text }) => text)
+      .join('');
+
+  before(() => hljsFull.registerLanguage(LANGUAGE, apexSource));
+
+  for (const [name, comment] of Object.entries({
+    '{@code}': '/** {@code <div class="a"><b>Hi</b></div>} The text */',
+    '@example':
+      '/**\n * @example\n * <apex:page\n *   controller="Foo">\n *   {!name}\n * </apex:page>\n * @see Foo\n */'
+  })) {
+    it(`uses xml for code that starts with a tag after ${name}`, () => {
+      const { value } = highlight(hljsFull, comment);
+      assert.match(value, /language-xml/);
+      assert.match(value, /<span class="hljs-attr">(?:class|controller)</);
+      assert.equal(textOf(value), comment);
+    });
+  }
+
+  it('uses Apex for all other code', () => {
+    const { value } = highlight(
+      hljsFull,
+      "/**\n * @example\n * LOGGER.log('<b>text</b>');\n * <br>\n * {@code <br> run();}\n */"
+    );
+    assert.doesNotMatch(value, /language-/);
+    assert.match(value, /<span class="hljs-title function_ invoke__">log</);
+  });
+
+  it('keeps the text if the page has no xml', () => {
+    const comment = '/** {@code <b>text</b>} */';
+    const { value } = highlight(instanceWith(apexSource), comment);
+    assert.equal(textOf(value), comment);
+  });
+});
+
 describe('Apex text', () => {
   it('keeps each character of the demo files', async () => {
     const hljs = instanceWith(apexSource);
