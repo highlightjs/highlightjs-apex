@@ -47,7 +47,7 @@
     "highlight.js": "^11.13.0",
     "mocha": "^12.0.3",
     "prettier": "3.10.3",
-    "prettier-plugin-apex": "^2.2.6",
+    "prettier-plugin-apex": "^3.0.0",
     "release-please": "^17.13.1"
   }
 }
