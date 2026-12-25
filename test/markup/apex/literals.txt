@@ -6,3 +6,7 @@ Integer a = -2; Integer b = a-1; Integer c = 8 - 7;
 Double d = -1.5e10; Decimal e = .05; Long f = 100L; Integer g = 0x1F;
 foo(37.785834, -122.406417);
 Boolean h = true; Object i = NULL;
+String text = '''
+	Escaped: $${hello}, and not escaped: ${hello}
+	It's a ''quoted'' line // not a comment
+'''.template(new Map<String, Object>{ 'hello' => 'hi' });

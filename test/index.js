@@ -346,6 +346,28 @@ describe('Colors of the theme monokai-apex.css', () => {
         now: 'gray'
       }
     ],
+    'the options of a query': [
+      "[SELECT Id FROM Account WHERE FORMULA('Amount * 2') > 5 WITH Foo(bar = 1) SET OPTIONS :Database.QueryOptions.builder()\n.withDataspace('default')\n.withHonorEmptyStrings(true)]",
+      {
+        FORMULA: 'cyan italic',
+        Foo: 'cyan italic',
+        bar: 'cyan italic',
+        SET: 'orange italic',
+        OPTIONS: 'orange italic',
+        builder: 'green',
+        withDataspace: 'green',
+        withHonorEmptyStrings: 'green',
+        true: 'purple italic'
+      }
+    ],
+    'a query that starts with a comment': [
+      '[\n// first\n/* second */ SELECT Id FROM Account]',
+      { first: 'gray italic', second: 'gray italic', SELECT: 'orange italic' }
+    ],
+    'an escaped variable in a string': [
+      "'${a} $${b}'",
+      { a: 'white', b: 'yellow' }
+    ],
     'tags in the code of a comment': [
       '/**\n * @example\n * run();\n * {@link Foo} {@hidden Bar} {@madeup}\n * @custom\n */',
       {
@@ -424,6 +446,7 @@ describe('Apex detection', () => {
 
   for (const file of [
     'TestExample.cls',
+    'newSyntax2026.cls',
     'samplecode.cls',
     'trigger.trigger',
     'soqlsamples.soql'

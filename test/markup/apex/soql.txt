@@ -14,3 +14,16 @@ List<Account> accounts = [
 ];
 Integer total = [SELECT COUNT() FROM Account.Contacts GROUP BY ROLLUP(LeadSource) HAVING COUNT(Id) > 1];
 List<List<SObject>> found = [FIND 'Acme*' IN ALL FIELDS RETURNING Account(Id, Name), Contact];
+List<Account> options = [
+	// a comment before the query
+	SELECT Id FROM Account
+	WHERE FORMULA('Amount * 0.1') > :threshold
+	WITH Foo(bar = 1, baz = 'qux', flag = true)
+	SET OPTIONS :Database.QueryOptions.builder()
+		.withDataspace('default')
+		.withHonorEmptyStrings(true)
+		.build()
+	FOR UPDATE
+];
+List<Account__dlm> rows = [SELECT Id FROM Account__dlm SET OPTIONS (dataspace = 'default', honorEmptyStrings = true)];
+List<List<SObject>> snippets = [FIND 'Acme' /* c */ RETURNING Account(Name /* last */) WITH SNIPPET (target_length = 120) WITH USER_MODE];
