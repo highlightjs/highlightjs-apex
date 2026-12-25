@@ -1,0 +1,10 @@
+System.debug(LoggingLevel.ERROR, 'message');
+System.TriggerOperation operation = System.TriggerOperation.BEFORE_INSERT;
+System.URL.getCurrentRequestUrl();
+System.Test.startTest();
+Database.insert(accounts, false, AccessLevel.USER_MODE);
+Schema.DescribeSObjectResult result = Account.SObjectType.getDescribe();
+ApexPages.StandardController controller;
+List<Account> records = (List<Account>) Trigger.new;
+Map<Id, Schema.RecordTypeInfo> infos;
+RichMessaging.AuthRequestResponse response;

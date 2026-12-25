@@ -8,63 +8,12 @@ Website: https://developer.salesforce.com/
 /** @type LanguageFn */
 export default function (hljs) {
   const regex = hljs.regex;
-  const APEX_IDENT_RE = '[a-zA-Z][a-zA-Z_0-9]*';
-  //const METHOD_RE = '[a-z][a-zA-Z_0-9]*';
-  const APEX_OPT_RE = '[a-zA-Z_0-9]*';
-  const APEX_IDENT_WORD_RE = '\\b' + APEX_IDENT_RE + '\\b';
-  const ANNOTATION_RE = '@' + APEX_IDENT_RE;
-  const SPACEPARENS_LOOKAHEAD = /(?=\s*\()/;
-  //const PARENS_LOOKAHEAD = /(?=\()/;
-  const SPACE = /\s+/;
-  const OPENCURLY = /\{/;
-  const CLOSECURLY = /\s*\}/;
-  const OPENPARENS = /\(/;
-  const CLOSEPARENS = /\)/;
-  //const CURLYORNEWLINE = /\s*(?=\}|\n|$)/;
-  const COMMENT_LEADER = {
-    match: /^\s+\*\s+/,
-    scope: 'comment',
-    relevance: 0
-  };
-  const URL_RE =
-    /(https?):\/\/[-a-zA-Z0-9+&@#/%?=~_|!:,.;]*[-a-zA-Z0-9+&@#/%=~_|]/;
 
-  const ACCESSOR = /(?<!\?)\./;
-  const NULLSAFE = /\?\./;
-  const DOT_NOTATION = [
-    { match: ACCESSOR, scope: 'punctuation', relevance: 0 },
-    { match: NULLSAFE, scope: 'operator', relevance: 0 }
-  ];
-  const MM_DD_YYYY = /\d{1,2}\/\d{1,2}\/\d{4}/;
-  const YYYY_MM_DD = /\d{4}-\d{1,2}-\d{1,2}/;
-  const SALESFORCE_ID = { match: /(?<!\.)\bId\b/, scope: 'type', relevance: 8 };
+  /* ---------------------------------------------------------------- LISTS */
 
-  /**
-   * @param {...(RegExp | string) } args
-   * @returns {string}
-   */
-  function noneOf(...list) {
-    return regex.concat('(?!', list.join('|'), ')');
-  }
-
-  /* LISTS */
-
-  const NUMBERS = {
-    scope: 'number',
-    match: regex.either(
-      /\b(\d{4}\-\d{2}\-\d{2}T\d{2}\:\d{2}\:\d{2}(\.\d{1,3})?(\-|\+)\d{2}\:\d{2})\b/, //datetime
-      /\b(\d{4}\-\d{2}\-\d{2}T\d{2}\:\d{2}\:\d{2}(\.\d{1,3})?(Z)?)\b/, //datetime
-      /\b(\d{4}\-\d{2}\-\d{2})\b/, //date
-      /\b0(x|X)[0-9a-fA-F_]+(U|u|L|l|UL|Ul|uL|ul|LU|Lu|lU|lu)?\b/, //hex
-      /\b0(b|B)[01_]+(U|u|L|l|UL|Ul|uL|ul|LU|Lu|lU|lu)?\b/, //binary
-      /\b([0-9]+)?\.[0-9]+((e|E)[0-9]+)?(F|f|D|d|M|m)?\b/, //decimal
-      /(-?)\b[0-9]+(e|E)[0-9]+(F|f|D|d|M|m)?\b/, //decimal
-      /(-?)\b[0-9]+(F|f|D|d|M|m)\b/, //decimal
-      /(-?)\b[0-9]+(U|u|L|l|UL|Ul|uL|ul|LU|Lu|lU|lu)?\b/, //decimal
-      /(-?)(\b0[0-9]+|(\b\d+(\.\d*)?|\.\d+)([eE][-+]?\d+)?)/ // C_NUMBER_MODE
-    ),
-    relevance: 0
-  };
+  // An entry can end with a relevance weight, such as `Slack|8`. Highlight.js
+  // reads the weight in `keywords`. In a regular expression, `|` means "or", so
+  // use `words()` to put a list into a rule.
 
   // keyword
   const KEYWORD_LIST = [
@@ -177,7 +126,7 @@ export default function (hljs) {
     'Process',
     'QuickAction',
     'Reports',
-    'RichMessageing',
+    'RichMessaging',
     'Schema', // also a System class
     'Search',
     'Sfc',
@@ -294,819 +243,6 @@ export default function (hljs) {
   ];
 
   const LITERALS_LIST = ['false', 'true', 'null'];
-  //const LITERALS_MATCH = { match: [/(?<!\.)(?:false|true|null)\b/], scope: 'literal' };
-
-  const PUNCTUATION_LIST = [
-    ',',
-    /;/,
-    /(?<=\w)\>/,
-    /\<(?=\w)/,
-    /\{|\}/,
-    /\(|\)/,
-    /\{|\}/
-  ];
-
-  const PUNCTUATION_COMMA = { match: /,/, scope: 'punctuation', relevance: 0 };
-
-  const OPERATORS_LIST = [
-    /--/, // decrement
-    /\+\+/, // increment
-    /\&\&|\|\|/, // logical
-    /\*\=|\/\=|\%\=|\+\=|-\=/, // assignment.compound
-    /\&\=|\^\=|<<\=|>>\=|>>>\=|\|\=/, // assignment.compound.bitwise
-    /\&|~|\^|\|/, // bitwise
-    /<<|>>/, // bitwise.shift
-    /<\=|>\=|\s(<|>)\s/, // relational
-    /\=\=|!\=/, // comparison
-    /\=>/, // map assign
-    /!(?=\w)/, // negator
-    /(?<=\s)(\?|:)(?=\s)/, // standalone ? or : (ternary operator?)
-    NULLSAFE, // null-safe operator
-    /(?<=\s)(\?\?)(?=\s)/, // null coalescing operator
-    /(?<!\?)\?(?!\?|\.|\[)/, // ternary operator or CONDITIONAL_OPERATOR
-    /%[^%]|(?<!\n\s+)\*[^\/]|\/[^\/\*]|(?<!\-)\-(?!\-)|(?<!\+)\+(?!\+)/, // arithmetic
-    /(?<!\=|!)\=(?!\=|>)/ // assignment
-  ];
-
-  const BUILT_INS = NAMESPACE_LIST.concat(...SYSTEM_CLASSES);
-
-  const KEYWORDS = {
-    $pattern: regex.concat(/(?<!\.)/, APEX_IDENT_WORD_RE), // /(?!\s*\()/),
-    keyword: [...KEYWORD_LIST, ...ACCESS_MODIFIER_LIST, ...DMLS],
-    // 'variable.language': LANGUAGE_VAR_LIST,
-    // built_in: BUILT_INS, // handled in NAMESPACES array
-    type: TYPES,
-    literal: LITERALS_LIST
-  };
-
-  const RESERVED_WORDS = [
-    ...LITERALS_LIST,
-    ...KEYWORD_LIST,
-    ...ACCESS_MODIFIER_LIST,
-    ...NAMESPACE_LIST,
-    ...SYSTEM_CLASSES,
-    ...SYSTEM_ENUMS,
-    ...LANGUAGE_VAR_LIST,
-    ...DMLS
-  ];
-
-  const LANGUAGE_VARS_RE = {
-    match: regex.concat(/\b/, regex.either(...LANGUAGE_VAR_LIST), /\b/),
-    scope: 'variable.language',
-    relevance: 0
-  };
-
-  // put this section early so we eat up the 'exception' method calls. All the rest are regular ones.
-  const NAMESPACES = [
-    {
-      match: [
-        regex.concat(/\b/, regex.either(...SYSTEM_ENUMS)),
-        /\./,
-        APEX_IDENT_RE,
-        /\b\s*(?![\.\(])/
-      ],
-      // TODO: Find a better scope for the enum value
-      scope: { 1: 'built_in', 2: 'punctuation', 3: 'variable' },
-      relevance: 0
-    },
-    {
-      match: [
-        regex.concat(/\b/, regex.either(...SYSTEM_CLASSES)),
-        /\./,
-        APEX_IDENT_RE,
-        /\b\s*(?![\.\(])/
-      ],
-      scope: { 1: 'built_in', 2: 'punctuation', 3: 'type' },
-      relevance: 0
-    },
-    {
-      match: [
-        regex.concat(/(?<!\.)/, regex.either(...NAMESPACE_LIST)),
-        /\./,
-        APEX_IDENT_WORD_RE,
-        /\b(?=\.)/
-      ],
-      scope: { 1: 'built_in', 2: 'punctuation', 3: 'type' }
-    },
-    {
-      match: [
-        regex.concat(/\b/, regex.either(...SYSTEM_CLASSES), /\b/),
-        /\./,
-        APEX_IDENT_WORD_RE,
-        SPACEPARENS_LOOKAHEAD
-      ],
-      scope: { 1: 'built_in', 2: 'punctuation', 3: 'title.function.invoke' }
-    },
-    {
-      match: [
-        regex.concat(/\b/, regex.either(...NAMESPACE_LIST, ...SYSTEM_CLASSES)),
-        /\./,
-        APEX_IDENT_WORD_RE,
-        /\b(?!\.)/
-      ],
-      scope: { 1: 'built_in', 2: 'punctuation', 3: 'keyword' }
-    },
-    {
-      // Trigger variables
-      match: [
-        /\bTrigger\b/,
-        /\./,
-        /(isExecuting|isInsert|isUpdate|isDelete|isBefore|isAfter|isUndelete|new|newMap|old|oldMap|size|operationType)\b(?!\.)/
-      ],
-      scope: { 1: 'built_in', 2: 'punctuation', 3: 'type' },
-      relevance: 10
-    },
-    {
-      // Trigger operationtype
-      match: [
-        /\btrigger\b/,
-        /\./,
-        'operationtype',
-        /\./,
-        regex.concat(APEX_IDENT_WORD_RE, /\b/)
-      ],
-      scope: {
-        1: 'built_in',
-        2: 'punctuation',
-        3: 'keyword',
-        4: 'punctuation',
-        5: 'variable.constant'
-      },
-      relevance: 10
-    }
-  ];
-  // use this to include comma
-  // use comma only for situations where parens will break things
-  const PUNCTUATION = [
-    {
-      match: regex.either(...PUNCTUATION_LIST),
-      scope: 'punctuation',
-      relevance: 0
-    },
-    PUNCTUATION_COMMA
-  ];
-
-  const STRINGS = hljs.inherit(hljs.APOS_STRING_MODE, {
-    scope: 'string',
-    relevance: 0,
-    contains: [{ match: /\\'/, scope: 'literal', relevance: 0 }]
-  });
-
-  const COMMENT_STRINGS = [
-    { begin: '`', end: '`', scope: 'string' },
-    { begin: /'/, end: /'/, scope: 'string' },
-    { begin: /"/, end: /"/, scope: 'string' }
-  ];
-
-  const COMMENT_LINE = hljs.COMMENT('//', /[$\n]/, { relevance: 0 });
-
-  //const APEX_DOX_LINK = /(?<=\{\s*)@link\s+/;
-  const APEX_DOX_SEE = /(?<!\{\s*)@see\s+/;
-  //const APEX_DOX_LINKSEE = regex.either(APEX_DOX_LINK, APEX_DOX_SEE);
-  const APEX_DOX_OVERLOAD = /(\[\d+\])*/;
-
-  const APEXDOC_LINKSEE = /(?:@link|@see)\s+/;
-  const APEXDOC_DIVIDER = regex.either('#', ACCESSOR);
-
-  // TODO: Rebuild ApexDoc for Summer 26 relesae
-  /* const APEX_CLASS_RE = '[A-Z][a-zA-Z_0-9]*';
-  const APEX_METHOD_RE = '[a-z][a-zA-Z_0-9]*';
-
-  const APEXDOC_REFERENCE = [
-    // Class#member(parameters)
-    {
-
-    },
-    // member(parameters)
-    {
-
-    },
-    // Class#member
-    // Class.member
-      {
-
-    },
-    // Class#Class
-    {},
-    // class.class#.member
-  {
-
-    },
-     // class
-  {
-
-    },
-    // method(
-  {
-
-    },
-    // string
-  {
-
-    },
-    // url
-  {
-
-    },
-    // markdown
-  ]; */
-
-  const APEX_DOX = [
-    // https://github.com/no-stack-dub-sack/apexdox-vs-code
-    // TODO: Merge ApexDox and ApexDoc for Summer 26
-    /* {
-      // Markdown URL
-      begin: /@(see|author)\s+(?=\[)/,
-      beginScope: 'doctag',
-      starts: {
-        end: /\n/,
-        returnEnd: true,
-        subLanguage: ['markdown', 'html']
-      }
-    }, */
-    {
-      // Class.InnerClass.InnerClassMethod
-      match: [
-        /\{*/,
-        APEXDOC_LINKSEE,
-        regex.concat(
-          APEX_IDENT_RE,
-          ACCESSOR,
-          APEX_IDENT_RE,
-          ACCESSOR,
-          APEX_IDENT_RE,
-          APEX_DOX_OVERLOAD
-        ),
-        /(?=[\}\s])/
-      ],
-      scope: {
-        2: 'doctag',
-        3: 'title.function'
-      }
-    },
-    {
-      // TODO: Separate it out and handle class.class.method, and class#method
-      // @see Class.InnerClassMethod
-      match: [
-        APEX_DOX_SEE,
-        regex.concat(
-          APEX_IDENT_RE,
-          APEXDOC_DIVIDER,
-          APEX_IDENT_RE,
-          APEX_DOX_OVERLOAD,
-          /(?=\s)/
-        )
-      ],
-      scope: {
-        1: 'doctag',
-        2: 'title.function'
-      }
-    },
-    {
-      // URL
-      match: [/(?<!\{\s*)@see\s+/, URL_RE],
-      scope: {
-        1: 'doctag',
-        2: 'link'
-      }
-    },
-
-    {
-      // Class
-      match: [/(?<!\{\s*)@see\s+/, regex.concat(APEX_IDENT_WORD_RE, /(?=\s)/)],
-      scope: {
-        1: 'doctag',
-        2: 'title.class'
-      }
-    },
-    {
-      begin: /@example(?!\s+\*\s+\{)/,
-      beginScope: 'doctag',
-      end: /(@|\*\/)/,
-      returnEnd: true,
-      starts: {
-        endsWithParent: true,
-        subLanguage: ['apex', 'xml', 'javascript']
-      }
-    }
-  ];
-
-  const OFFICIAL_APEXDOC = [
-    {
-      // {@link class#method(parameters)}
-      // {@link #method(parameters)}
-      // @see class#method(parameters)
-      // @see #method(parameters)
-      begin: [
-        /\{*/,
-        APEXDOC_LINKSEE,
-        APEX_OPT_RE,
-        regex.concat(APEXDOC_DIVIDER, APEX_IDENT_RE),
-        /\s*\(/
-      ],
-      beginScope: {
-        2: 'doctag',
-        3: 'title.class',
-        4: 'title.function'
-        //5: 'punctuation'
-      },
-      end: CLOSEPARENS,
-      //endScope: 'punctuation',
-      contains: [
-        COMMENT_LEADER,
-        {
-          match: [SPACE, APEX_IDENT_RE, /\s*(?=[,)])/],
-          scope: { 2: 'variable' }
-        },
-        { match: [APEX_IDENT_RE, /(?=\s)/], scope: { 1: 'type' } },
-        { match: /,/, scope: 'punctuation' },
-        COMMENT_LINE,
-        COMMENT_LEADER
-      ]
-    },
-    {
-      // {@link class#member}
-      // {@link #member}
-      match: [
-        /\s/,
-        APEXDOC_LINKSEE,
-        regex.concat(APEX_OPT_RE, APEXDOC_DIVIDER, APEX_IDENT_RE),
-        //\s*/,
-        /(?=[\}\s])/
-      ],
-      scope: {
-        2: 'doctag',
-        3: 'title.function'
-      }
-    },
-    {
-      // {@link class.method}
-      match: [
-        OPENCURLY,
-        APEXDOC_LINKSEE,
-        regex.concat(APEX_IDENT_RE, APEXDOC_DIVIDER, APEX_IDENT_RE),
-        CLOSECURLY
-      ],
-      scope: {
-        2: 'doctag',
-        3: 'title.function'
-      }
-    },
-    {
-      // {@link class}
-      match: [OPENCURLY, APEXDOC_LINKSEE, APEX_IDENT_RE, CLOSECURLY],
-      scope: {
-        2: 'doctag',
-        3: 'title.class'
-      }
-    },
-
-    {
-      // @see "text-string"
-      begin: [OPENCURLY, APEXDOC_LINKSEE, /(?=")/],
-      beginScope: { 2: 'doctag' },
-      end: CLOSECURLY,
-      contains: COMMENT_STRINGS
-    },
-    {
-      begin: [OPENCURLY, APEXDOC_LINKSEE],
-      beginScope: { 2: 'doctag' },
-      end: CLOSECURLY,
-      returnEnd: true,
-      subLanguage: ['markdown', 'xml'],
-      contains: [
-        {
-          // URL
-          match: URL_RE,
-          scope: 'link'
-        }
-      ]
-    }
-  ];
-
-  const COMMENT_BLOCK = hljs.COMMENT('/\\*', '\\*/', {
-    relevance: 0,
-    contains: [
-      {
-        // Use up <br> tags in ApexDox
-        match: '<br>',
-        relevance: 0
-      },
-      {
-        // eat up @'s in emails to prevent them being recognized as doctags
-        begin: /\w+@/,
-        relevance: 0
-      },
-      /* {
-        match: [
-          /@(?:exception|throws)/,
-          SPACE,
-          /\S+\b/
-          //regex.concat(APEX_IDENT_RE, ACCESSOR, APEX_IDENT_RE)
-        ],
-        scope: {
-          1: 'doctag',
-          3: 'title.class'
-        },
-        relevance: 0
-      }, */
-      {
-        match: [/@(?:exception|throws)/, SPACE, APEX_IDENT_RE],
-        scope: { 1: 'doctag', 3: 'title.class' },
-        relevance: 0
-      },
-      /******* LINK and SEE ***********/
-      APEX_DOX,
-      OFFICIAL_APEXDOC,
-
-      {
-        // Handle `@param` to highlight the parameter name following
-        // after.
-        scope: 'doctag',
-        begin: '@param',
-        end: /$/,
-        contains: [
-          {
-            scope: 'variable',
-            variants: [{ match: APEX_IDENT_RE }],
-            endsParent: true
-          }
-        ]
-      },
-
-      {
-        // various strings
-        variants: COMMENT_STRINGS,
-        contains: [hljs.BACKSLASH_ESCAPE],
-        relevance: 0
-      },
-      {
-        // version numbers
-        begin: /[0-9]+\.[0-9]+/,
-        end: /\.*\s+/,
-        scope: 'number',
-        excludeEnd: true
-      },
-      {
-        // #YYYY-MM-DD# (ISO-Date) or #M/D/YYYY# (US/Euro-Date)
-        begin: regex.either(YYYY_MM_DD, MM_DD_YYYY),
-        scope: 'literal'
-      },
-      {
-        begin: [OPENCURLY, '@code'],
-        beginScope: { 2: 'doctag' },
-        starts: {
-          end: CLOSECURLY,
-          //endScope: 'punctuation',
-          contains: [
-            COMMENT_LEADER,
-            { begin: OPENCURLY, end: CLOSECURLY, skip: true }
-          ],
-          subLanguage: ['apex', 'xml', 'javascript']
-        }
-      },
-      {
-        // any other doctag with a curly brace
-        begin: [OPENCURLY, ANNOTATION_RE],
-        beginScope: { 2: 'doctag' },
-        end: CLOSECURLY
-        //endScope: 'punctuation'
-        //contains: [{scope: 'code', endsWithParent: true}],
-        //returnEnd: true,
-        //scope: 'code'
-        //subLanguage: ['apex', 'xml', 'javascript', 'bash']
-      },
-      {
-        // remaining doctags
-        match: ANNOTATION_RE,
-        scope: 'doctag',
-        relevance: 0
-      },
-      COMMENT_LEADER
-    ]
-  });
-
-  const COMMENTS = [COMMENT_BLOCK, COMMENT_LINE, COMMENT_LEADER];
-
-  const OPERATORS = {
-    match: regex.either(...OPERATORS_LIST),
-    scope: 'operator',
-    relevance: 0
-  };
-
-  const COLLECTIONS = [
-    {
-      //scope: 'clause: collection',
-      begin: /\b(list|set|map)(?=\s*<)/,
-      beginScope: 'type',
-      end: /\>+/,
-      endScope: 'punctuation',
-      contains: [
-        { match: /\<|,/, scope: 'punctuation' },
-        { match: APEX_IDENT_WORD_RE, scope: 'type' }
-      ],
-      relevance: 8
-    },
-    {
-      // array reference (only has integer in array)
-      match: [
-        regex.optional(APEX_IDENT_WORD_RE),
-        /\[/,
-        regex.optional(/\d+/),
-        /\]/
-      ],
-      scope: { 1: 'variable', 2: 'punctuation', 3: 'number', 4: 'punctuation' }
-    },
-    {
-      // type[] var = new type[]{values}
-      match: [APEX_IDENT_RE, /\[\]/], // array notation
-      scope: { 1: 'type', 2: 'punctuation' },
-      relevance: 0
-    }
-  ];
-
-  const ANNOTATIONS = [
-    {
-      //Type 1: one annotation
-      // @isTest
-      match: regex.concat(ANNOTATION_RE, /\b(?!\s*\()/),
-      scope: 'meta'
-    },
-    {
-      // Type 2: annotation and parentheses
-      // @SuppressWarnings('PMD.AvoidGlobalModifier'))
-      // Type 3: annotation on one line and parentheses on next
-      // @IsTest
-      // (Seealldata=true)
-      scope: 'meta',
-      begin: [regex.concat(ANNOTATION_RE, /\b/), /\s*/, OPENPARENS],
-      beginScope: { 3: 'punctuation' },
-      end: CLOSEPARENS,
-      endScope: 'punctuation',
-      //scope: 'clause: annotation',
-      contains: [
-        {
-          match: [APEX_IDENT_WORD_RE, /\s*=/],
-          scope: { 1: 'keyword', 2: 'operator' },
-          contains: [OPERATORS]
-        },
-        STRINGS,
-        NUMBERS
-      ],
-      keywords: { literal: LITERALS_LIST }
-    }
-  ];
-
-  const EXCEPTION = {
-    // Various Apex Exception types
-    match: [/\b[a-zA-Z0-9\.]*Exception/, SPACE, APEX_IDENT_RE],
-    scope: { 1: 'type', 3: 'variable' },
-    relevance: 0
-  };
-  const VAR_ASSIGN = [
-    {
-      // mynum =
-      // could also be a collection variable
-      match: [/(?<!\.)/, APEX_IDENT_WORD_RE, /\s*(?=\=[^\>])/],
-      scope: { 2: 'variable' },
-      relevance: 0
-    },
-    {
-      // MyType mynum =
-      match: [APEX_IDENT_WORD_RE, '(?=\\s+' + APEX_IDENT_RE + /\s*\=/ + ')'],
-      scope: { 1: 'type' },
-      relevance: 0
-    },
-    {
-      match: [APEX_IDENT_WORD_RE, SPACE, APEX_IDENT_WORD_RE, /\s*(?=\=[^\>])/],
-      scope: { 1: 'type', 3: 'variable' },
-      relevance: 0
-    }
-  ];
-  const CASTING = {
-    // Casting
-    match: [/(?<=\=\s*\()/, APEX_IDENT_RE, '(?=\\)\\s*' + APEX_IDENT_RE + ')'],
-    scope: { 2: 'type' },
-    relevance: 0
-  };
-  const INSTANTIATE_TYPE = {
-    // Account a = new Account(Name = 'test account);
-    match: [/\bnew\s+/, APEX_IDENT_RE, SPACEPARENS_LOOKAHEAD],
-    scope: { 2: 'type' },
-    relevance: 0
-  };
-
-  const PARAMS_CALL = {
-    begin: OPENPARENS,
-    beginScope: 'punctuation',
-    end: CLOSEPARENS,
-    endScope: 'punctuation',
-    relevance: 0,
-    keywords: KEYWORDS,
-    contains: []
-  };
-
-  const METHOD_CALL = [
-    {
-      match: [/(?<=\.)/, APEX_IDENT_RE, SPACEPARENS_LOOKAHEAD],
-      scope: { 2: 'title.function.invoke' },
-      relevance: 1,
-      contains: [...DOT_NOTATION],
-      starts: PARAMS_CALL
-    },
-    {
-      match: [
-        /^\s*/,
-        noneOf(...KEYWORD_LIST),
-        APEX_IDENT_RE,
-        SPACEPARENS_LOOKAHEAD
-      ],
-      scope: { 3: 'title.function.invoke' },
-      relevance: 1,
-      starts: PARAMS_CALL
-    }
-  ];
-
-  PARAMS_CALL.contains = [
-    STRINGS,
-    INSTANTIATE_TYPE,
-    COMMENTS,
-    OPERATORS,
-    COLLECTIONS,
-    NAMESPACES,
-    NUMBERS,
-    SALESFORCE_ID,
-    METHOD_CALL,
-    {
-      keywords: { KEYWORDS },
-      // mymethod(var1, var2); comma-separated list
-      // must be followed by comma or paren
-      match: regex.concat(
-        /(?<=\s|\(|,)/,
-        noneOf(...LITERALS_LIST),
-        APEX_IDENT_RE,
-        /\b/,
-        /(?!\.)/
-      ),
-      scope: 'variable',
-      relevance: 0
-    },
-    { match: /\(|,|\./, scope: 'punctuation', relevance: 0 },
-    { match: APEX_IDENT_RE, scope: 'variable' }
-  ];
-
-  const PARAMS_DECLARATION = {
-    scope: 'params', // NOTE: declaration
-    // no begin because only started from method declaration
-    end: CLOSEPARENS,
-    endScope: 'punctuation',
-    relevance: 1,
-    keywords: KEYWORDS,
-    contains: [
-      NUMBERS,
-      STRINGS,
-      COMMENTS,
-      COLLECTIONS,
-      ...NAMESPACES,
-      { match: /,|\(/, scope: 'punctuation' },
-      SALESFORCE_ID,
-      {
-        match: [/(?<=\(|,)\s*/, APEX_IDENT_RE, /(?=\s)/],
-        scope: { 2: 'type' }
-      },
-      {
-        // mymethod(Date myDate, Date yourDate); highlights second part of each parameter
-        // must be followed by comma or paren
-        match: [SPACE, APEX_IDENT_RE, /\s*(?=[,)])/],
-
-        scope: { 2: 'variable' }
-      }
-    ]
-  };
-
-  const EXTEND_IMPLEMENT = {
-    returnEnd: true,
-    endsWithParent: true,
-    beginKeywords: 'implements extends',
-    end: OPENCURLY,
-    contains: [
-      { match: [APEX_IDENT_WORD_RE, /(?=\.)/], scope: { 1: 'built_in' } },
-      { match: regex.concat(APEX_IDENT_WORD_RE, /(?=\>)/), scope: 'type' },
-      { match: APEX_IDENT_WORD_RE, scope: 'title.class.inherited' },
-      { match: /<|>|,/, scope: 'punctuation' },
-      NAMESPACES
-    ],
-    relevance: 0
-  };
-
-  const TRIGGER_DECLARATION = {
-    // trigger declaration
-    begin: [
-      /\btrigger/,
-      SPACE,
-      APEX_IDENT_RE,
-      SPACE,
-      'on',
-      SPACE,
-      APEX_IDENT_RE
-    ],
-    beginScope: { 1: 'keyword', 3: 'title.class', 5: 'operator', 7: 'type' },
-    end: /(?=\{)/,
-    returnEnd: true,
-    //scope: 'clause: trigger_declaration',
-    contains: [
-      COMMENTS,
-      {
-        begin: OPENPARENS,
-        end: CLOSEPARENS,
-        contains: [
-          {
-            match: /\b(before|after)\s+(insert|update|delete|merge|undelete)\b/,
-            scope: 'keyword',
-            relevance: 5
-          },
-          PUNCTUATION_COMMA
-        ]
-      }
-    ]
-  };
-  const CLASS_SHARING = {
-    // class sharing
-    relevance: 5,
-    match: /\b(with|without|inherited)\s+sharing\b/,
-    scope: 'keyword'
-  };
-  const CLASS_DECLARATION = {
-    // class declaration
-    begin: [/(?!\.)/, /\b(class|interface)\b(?!\?|\.)/],
-    beginScope: { 2: 'keyword' },
-    end: /(?=\{)/,
-    relevance: 1,
-    keywords: { type: TYPES, keyword: KEYWORD_LIST },
-    contains: [
-      {
-        match: [/(?<=\bclass)\s+/, APEX_IDENT_RE],
-        scope: { 2: 'title.class' }
-      },
-      EXTEND_IMPLEMENT
-    ]
-  };
-  const ENUM_DECLARATION = {
-    // enum declaration
-    begin: [/\benum\s+/, APEX_IDENT_RE, /\s*\{/],
-    beginScope: { 2: 'type', 3: 'punctuation' },
-    end: CLOSECURLY,
-    endScope: 'punctuation',
-    relevance: 0,
-    contains: [
-      COMMENTS,
-      PUNCTUATION_COMMA,
-      { match: regex.concat(APEX_IDENT_WORD_RE), scope: 'variable.constant' }
-    ]
-  };
-
-  const DECLARATIONS = [
-    TRIGGER_DECLARATION,
-    CLASS_SHARING,
-    CLASS_DECLARATION,
-    ENUM_DECLARATION,
-    {
-      // * Constructor
-      // Matches public/private/protected methodname parens
-      match: [
-        /(public|private|protected)\s+/,
-        APEX_IDENT_RE,
-        SPACEPARENS_LOOKAHEAD
-      ],
-      scope: { 1: 'keyword', 2: 'title.function' },
-      starts: PARAMS_DECLARATION,
-      relevance: 1
-    },
-    {
-      // * method declaration
-      match: [
-        /(?<!new)(?<!return)(?<=\<|\>|\w)\s+/,
-        APEX_IDENT_RE,
-        SPACEPARENS_LOOKAHEAD
-      ],
-      scope: { 2: 'title.function' },
-      relevance: 1,
-      starts: PARAMS_DECLARATION
-    }
-  ];
-
-  const SWITCH_STATEMENT = {
-    match: [/\bswitch\s+on\s+/, APEX_IDENT_RE],
-    scope: { 1: 'keyword', 2: 'variable' }
-  };
-
-  const DML_OPERATIONS = [
-    { match: /as\s+(user|system)\b/, scope: 'keyword', relevance: 5 }
-  ];
-
-  /**
-   * SOQL SECTION
-   */
 
   const SOQL_KEYWORDS = [
     // * orange italic
@@ -1223,248 +359,1057 @@ export default function (hljs) {
     'WEEK_IN_YEAR'
   ];
 
-  const SOQL_DATE_LITERALS_SIMPLE = {
-    match: /\b(TODAY|TOMORROW|YESTERDAY)\b/,
-    scope: 'keyword'
-  };
-  const SOQL_DATE_LITERALS_COMPLEX = {
-    match:
-      /(NEXT|LAST|THIS)_(90_DAY|DAY|FISCAL_QUARTER|FISCAL_YEAR|MONTH|QUARTER|WEEK|YEAR)S?\b/,
-    scope: 'keyword',
-    relevance: 8
-  };
-  const SOQL_DATE_LITERALS_W_PARAMS = {
-    match: [
-      /(NEXT|LAST)_N_(DAY|FISCAL_QUARTER|FISCAL_YEAR|MONTH|QUARTER|WEEK|YEAR)S/,
-      /\s*:\s*/,
-      /\d+/
-    ],
-    scope: { 1: 'keyword', 2: 'operator', 3: 'number' },
-    relevance: 8
-  };
-  const SOQL_DATE_LITERALS = [
-    SOQL_DATE_LITERALS_SIMPLE,
-    SOQL_DATE_LITERALS_COMPLEX,
-    SOQL_DATE_LITERALS_W_PARAMS
+  // Tags of ApexDoc (Salesforce) and ApexDox (VS Code extension). They end the
+  // code of an `@example`. An annotation in the code, such as `@IsTest`, does not.
+  const DOC_TAGS = [
+    'author',
+    'deprecated',
+    'description',
+    'example',
+    'exception',
+    'group',
+    'group-content',
+    'hidden',
+    'param',
+    'return',
+    'returns',
+    'see',
+    'since',
+    'throws',
+    'version'
   ];
 
-  const SOQL_QUERY = {
-    begin: [/\[/, /\s*(?=(SELECT|FIND)\b)/],
-    end: /\]/,
-    beginScope: { 1: 'punctuation' },
-    endScope: 'punctuation',
-    scope: 'soql',
-    relevance: 10,
-    endsWithParent: true,
-    keywords: { literal: KEYWORDS.literal, built_in: BUILT_INS },
-    contains: [
-      NUMBERS,
-      OPERATORS,
-      STRINGS,
-      PUNCTUATION_COMMA,
-      { match: /\(|\)/, scope: 'punctuation', relevance: 0 },
-      ...DOT_NOTATION,
-      {
-        begin: [/\bFROM\b/, SPACE],
-        beginScope: { 1: 'keyword' },
-        //scope: 'clause: from_clause',
-        end: /(?=\bWHERE\b|\]|\s|\))/,
-        //returnEnd: true,
-        contains: [{ match: APEX_IDENT_RE, scope: 'type' }, ...DOT_NOTATION]
-      },
-      {
-        match: regex.concat(
-          /\b/,
-          regex.either(...SOQL_DATE_SELECT_FUNCTIONS, ...SOQL_FUNCTIONS),
-          /\b/
-        ),
-        scope: 'title.function'
-      },
-      { match: /\b(GROUP|ORDER)\s+BY\b/, scope: 'title.function' },
-      ...SOQL_DATE_LITERALS,
-      {
-        match: regex.concat(
-          /\b/,
-          regex.either(
-            ...KEYWORDS.keyword,
-            ...SOQL_KEYWORDS,
-            ...SOQL_OPERATORS
-          ),
-          /\b/
-        ),
-        scope: 'keyword'
-      },
-      {
-        // colon notation
-        match: [/(?<=:)/, /\s*/, APEX_IDENT_WORD_RE, /(?!\()/],
-        scope: { 3: 'variable' },
-        relevance: 0
-      },
-      {
-        // any non-soql function used in the query
-        match: [/(?<=:|\.)/, APEX_IDENT_RE, SPACEPARENS_LOOKAHEAD],
-        scope: { 2: 'title.function.invoke' },
-        relevance: 0
-      },
-      //PARAMS_CALL,
-      { match: /:/, scope: 'operator', relevance: 0 }
-    ],
-    illegal: '::'
+  /* -------------------------------------------------------------- HELPERS */
+
+  /**
+   * Makes a regular expression source that matches 1 whole word of the lists.
+   *
+   * @param {...string[]} lists
+   * @returns {string}
+   */
+  function words(...lists) {
+    const names = lists
+      .flat()
+      .map((name) => name.split('|')[0].replace(/\./g, '\\.'));
+    return `\\b(?:${names.join('|')})\\b`;
+  }
+
+  // The language is not case-sensitive, so `a-z` matches capital letters too.
+  const IDENT = '[a-z]\\w*';
+  // The limit keeps the time short for a long run of names and dots.
+  const DOTTED_IDENT = `${IDENT}(?:\\.${IDENT}){0,5}`;
+  const SPACE = /\s+/;
+  const PARENS_AHEAD = /(?=\s*\()/;
+
+  // Words that come before a name but are not the type of that name, as in
+  // `return total;`, `insert accounts;`, and `new Account(`
+  const NOT_TYPES = [
+    ...KEYWORD_LIST,
+    ...LANGUAGE_VAR_LIST,
+    ...DMLS,
+    ...LITERALS_LIST
+  ];
+  const DECLARATION_WORDS = [
+    'as',
+    'class',
+    'inherited',
+    'interface',
+    'enum',
+    'on',
+    'sharing',
+    'switch',
+    'trigger',
+    'with',
+    'without'
+  ];
+  const NOT_RESERVED = `(?!${words(NOT_TYPES, ACCESS_MODIFIER_LIST, DECLARATION_WORDS)})`;
+
+  // The start of a name that is not a reserved word and does not follow a dot
+  const NAME = `\\b(?<!\\.)${NOT_RESERVED}${IDENT}`;
+
+  const KEYWORDS = {
+    $pattern: /(?<!\.)\b[a-zA-Z]\w*/,
+    keyword: [...KEYWORD_LIST, ...ACCESS_MODIFIER_LIST, ...DMLS],
+    'variable.language': LANGUAGE_VAR_LIST,
+    type: TYPES,
+    literal: LITERALS_LIST
   };
 
-  const FOR_LOOP = {
-    match: [
-      /\bfor\b\s*/,
-      OPENPARENS,
-      APEX_IDENT_RE,
-      SPACE,
-      APEX_IDENT_RE,
-      /\s*/,
-      /:/
-    ],
-    scope: { 3: 'type', 5: 'variable', 7: 'operator' }
-  };
+  /* --------------------------------------------- PUNCTUATION AND OPERATORS */
 
-  const THIS = {
-    match: regex.concat('(?<=this.)', APEX_IDENT_RE, '(?!\\()'),
-    scope: 'variable'
-  };
+  const DOT = { scope: 'punctuation', match: /(?<!\?)\./, relevance: 0 };
+  const COMMA = { scope: 'punctuation', match: /,/, relevance: 0 };
+  const PARENS = { scope: 'punctuation', match: /[()]/, relevance: 0 };
+  const BRACKETS = { scope: 'punctuation', match: /[[\]]/, relevance: 0 };
+  const SEMICOLON = { scope: 'punctuation', match: /;/, relevance: 0 };
+  const CURLIES = { scope: 'punctuation', match: /[{}]/, relevance: 0 };
 
-  const PROPERTY = {
-    match: [
-      regex.concat(/\b/, noneOf(...RESERVED_WORDS)),
-      APEX_IDENT_RE,
-      /(?=\s*\{)/
-    ],
-    scope: { 2: 'property' },
+  const OPERATORS = {
+    scope: 'operator',
+    match: regex.either(
+      /\?\.|\?\?/, // null-safe navigation and null coalescing
+      /=>/, // map entry
+      /[=!]==?|<>(?!\()/, // equality
+      /<<=?|>>>?=?/, // shift
+      /<=?|>=?/, // relational
+      /&&|\|\|/, // logical
+      /\+\+|--/, // increment and decrement
+      /\*(?!\/)=?|[-+/%&|^]=?/, // arithmetic, bitwise, and compound assignment
+      /[=!~?:]/ // assignment, negation, ternary, and the `:` of a loop
+    ),
     relevance: 0
   };
 
-  const ILLEGALS = [
-    '</',
-    '<#',
-    '<]',
-    '<div>',
-    '<!--',
-    '!DOCTYPE',
-    /<iframe\b/,
-    /^#/,
-    /^import \.[a-zA-Z]+\./,
-    /^import [\w]+/,
-    /^import$/,
-    /^include </,
-    /^use\s+</,
-    /\b(const|var)\s+\w+\s*=/,
-    /\bstruct\b/,
-    'System.log',
-    'console.log',
-    /\bfor\s+\w+\s+IN\s+/,
-    /\bif\s+\w+\s+IN\s+/,
-    /\bend\s+if\b/,
-    /\bend\s+select\b/,
-    /\b(int|var)\s+\w+\s+=/,
-    /\b(int[0-9]+|bool)\b/,
-    /\b\$/,
-    /\b_/, // underscore at start of a word
-    '::=',
-    /\s#[a-zA-Z]/,
-    /\s_[a-zA-Z]/,
-    /\s\$[a-zA-Z]/,
-    '#if',
-    '%if',
-    /\bif(?!\s+\()/, //coffeescript
-    '%endif',
-    '#endif',
-    '#_', // clojure
-    /\d\s+\d/, //clojure
-    /\w::\w/,
-    /\bfloat\b/, // many languages
-    /(SELECT|RETURNING)\s+\*/, // SOQL requires explicit fields
-    /END\s+LOOP/,
-    /CREATE\s+FUNCTION/,
-    /\bint\b/,
-    /import\s+\w+\s+=\s+require\("\w+"\)/,
-    '/^include\b/',
-    /\buse\s+strict\b/,
-    /\w+\s+=\s+"\S*";/,
-    /\/include\//,
-    /\bend(\.)?\n/,
-    '"""',
-    /\+\+\+/,
-    /<%/,
-    '<%#',
-    '%%>',
-    '<%%',
-    ':-',
-    /\bmergesort\(/,
-    /\bvar\s+env\b/,
-    /\bdef\b\s\W:/,
-    /"[^"]+"/, // Quote_string_mode
-    // /@\w+\[\w+\]/ //moonscript
-    /\(\*|\*\)/ //mathematica, ocaml
+  /* ------------------------------------------------------------- LITERALS */
+
+  // `-5` is a negative number after an operator, a bracket, a comma, or
+  // `return`. In `a -5` and `a-5`, the `-` is an operator.
+  const NEGATIVE_SIGN = /(?:-(?<=(?:[=(,[{?:+*/%<>&|!]|\breturn)\s*-))?/;
+  const NUMBERS = {
+    scope: 'number',
+    match: regex.either(
+      /\b0x[\da-f_]+l?\b/, // hexadecimal
+      /\b0b[01_]+l?\b/, // binary
+      regex.concat(
+        NEGATIVE_SIGN,
+        /(?:\b\d+(?:\.\d+)?|(?<![\w)\]])\.\d+)(?:e[-+]?\d+)?[dflm]?\b/
+      )
+    ),
+    relevance: 0
+  };
+
+  const ESCAPE = { scope: 'char.escape', match: /\\[\s\S]/, relevance: 0 };
+
+  // `${name}`, for String.template()
+  const TEMPLATE_VARIABLE = {
+    scope: 'subst',
+    match: /\$\{[^{}'\n]*\}/,
+    relevance: 0
+  };
+
+  const BLOCK_STRING = {
+    scope: 'string',
+    begin: /'''/,
+    end: /'''/,
+    contains: [ESCAPE, TEMPLATE_VARIABLE],
+    relevance: 0
+  };
+
+  // The closing quote must be on the same line.
+  const STRING = {
+    scope: 'string',
+    begin: /'(?=(?:[^'\\\n]|\\.)*')/,
+    end: /'/,
+    contains: [ESCAPE, TEMPLATE_VARIABLE],
+    relevance: 0
+  };
+
+  const STRINGS = [BLOCK_STRING, STRING];
+
+  /* ---------------------------------------------------------------- TYPES */
+
+  const BUILT_IN_NAMES = words(NAMESPACE_LIST, SYSTEM_CLASSES, SYSTEM_ENUMS);
+  const NOT_AFTER_DOT = /(?<!\.)/;
+
+  // A built-in name and the member after it. The order is important.
+  const NAMESPACES = [
+    {
+      // `System.LoggingLevel.ERROR`
+      match: [
+        /(?<!\.)\bSystem/,
+        /\./,
+        words(SYSTEM_ENUMS),
+        /\./,
+        `${IDENT}\\b(?!\\s*[.(])`
+      ],
+      scope: {
+        1: 'built_in',
+        2: 'punctuation',
+        3: 'type',
+        4: 'punctuation',
+        5: 'variable.constant'
+      },
+      relevance: 5
+    },
+    {
+      // `LoggingLevel.ERROR`
+      match: [
+        regex.concat(NOT_AFTER_DOT, words(SYSTEM_ENUMS)),
+        /\./,
+        `${IDENT}\\b(?!\\s*[.(])`
+      ],
+      scope: { 1: 'built_in', 2: 'punctuation', 3: 'variable.constant' },
+      relevance: 0
+    },
+    {
+      // `Trigger.new`, `Trigger.operationType`
+      match: [
+        /(?<!\.)\bTrigger/,
+        /\./,
+        /(?:isExecuting|isInsert|isUpdate|isDelete|isBefore|isAfter|isUndelete|newMap|new|oldMap|old|size|operationType)\b/
+      ],
+      scope: { 1: 'built_in', 2: 'punctuation', 3: 'type' },
+      relevance: 10
+    },
+    {
+      // `Database.insert(`, `Test.startTest(`
+      match: [
+        regex.concat(NOT_AFTER_DOT, words(SYSTEM_CLASSES, SYSTEM_ENUMS)),
+        /\./,
+        IDENT,
+        PARENS_AHEAD
+      ],
+      scope: { 1: 'built_in', 2: 'punctuation', 3: 'title.function.invoke' },
+      relevance: 3
+    },
+    {
+      // `System.debug(`, `System.assert(`. A method of a namespace is a keyword.
+      match: [
+        regex.concat(NOT_AFTER_DOT, words(NAMESPACE_LIST)),
+        /\./,
+        IDENT,
+        PARENS_AHEAD
+      ],
+      scope: { 1: 'built_in', 2: 'punctuation', 3: 'keyword' },
+      relevance: 3
+    },
+    {
+      // `System.URL.getCurrentRequestUrl()`, `ApexPages.StandardController`
+      match: [
+        regex.concat(
+          NOT_AFTER_DOT,
+          regex.either(
+            `${BUILT_IN_NAMES}(?=\\.${IDENT}\\.)`,
+            words(SYSTEM_CLASSES)
+          )
+        ),
+        /\./,
+        `(?!class\\b)${IDENT}`
+      ],
+      scope: { 1: 'built_in', 2: 'punctuation', 3: 'type' },
+      relevance: 0
+    },
+    {
+      // `System.TriggerOperation`, `Schema.RecordTypeInfo`
+      match: [
+        regex.concat(NOT_AFTER_DOT, words(NAMESPACE_LIST)),
+        /\./,
+        `(?!class\\b)${IDENT}`
+      ],
+      scope: { 1: 'built_in', 2: 'punctuation', 3: 'keyword' },
+      relevance: 0
+    }
   ];
 
-  const APEX_PARTS = [
-    COMMENTS,
-    ANNOTATIONS,
-    STRINGS,
-    NUMBERS,
-    CASTING,
-    COLLECTIONS,
-    DECLARATIONS,
-    DML_OPERATIONS,
-    EXCEPTION,
-    FOR_LOOP,
-    METHOD_CALL,
-    INSTANTIATE_TYPE,
-    LANGUAGE_VARS_RE,
-    NAMESPACES,
-    SALESFORCE_ID,
-    SOQL_QUERY,
-    SWITCH_STATEMENT,
-    VAR_ASSIGN,
-    OPERATORS, // includes null-safe
-    PUNCTUATION, // includes comma
-    DOT_NOTATION,
-    THIS,
-    PROPERTY
-    //hljs.UPPER_CASE_CONSTANT
-    // the last coloring to do is to eat the unclaimed variables
-    /* {
-        match: [regex.concat(/\b/, noneOf(...RESERVED_WORDS).concat([/\./]),/\b/),  APEX_IDENT_WORD_RE, ';'],
-        scope: {2: 'variable', 3: 'punctuation'},
-        keywords: KEYWORDS
-      } */
+  // The characters between `<` and the last `>` of `Map<Id, List<Account>>`.
+  // The limit keeps the time short for a long line of `<` characters.
+  const TYPE_ARGS_AHEAD = /<(?=[\w\s.,<>[\]]{1,500}>)/;
+
+  const TYPE_NAME = { scope: 'type', match: IDENT, relevance: 0 };
+
+  // `RecordTypeInfo` is a type in `Map<Id, Schema.RecordTypeInfo>`. In other
+  // places it is a keyword.
+  const NAMESPACES_IN_TYPE_ARGS = NAMESPACES.map((mode) =>
+    mode.scope[3] === 'keyword' ?
+      { ...mode, scope: { ...mode.scope, 3: 'type' } }
+    : mode
+  );
+
+  // `<Id, List<Account>>`
+  const TYPE_ARGS = {
+    begin: regex.concat(TYPE_ARGS_AHEAD, /(?<=\w<|\w\s+<(?=\S))/),
+    beginScope: 'punctuation',
+    end: />/,
+    endScope: 'punctuation',
+    contains: [
+      'self',
+      ...NAMESPACES_IN_TYPE_ARGS,
+      TYPE_NAME,
+      DOT,
+      COMMA,
+      BRACKETS
+    ],
+    relevance: 0
+  };
+
+  // `List` in `List<Account>`
+  const GENERIC_TYPE = {
+    scope: 'type',
+    match: `${NOT_AFTER_DOT.source}\\b${IDENT}(?=\\s*${TYPE_ARGS_AHEAD.source})(?=<|\\s+<\\S)`,
+    relevance: 0
+  };
+
+  // Types that are in most Apex code. `new List<Id>{` is only in Apex.
+  const COLLECTIONS = [
+    {
+      match: [/\bnew/, SPACE, /(?:List|Set|Map)(?=<[\w\s.,<>]{1,500}>\s*\{)/],
+      scope: { 1: 'keyword', 3: 'type' },
+      relevance: 5
+    },
+    {
+      scope: 'type',
+      match: /(?<!\.)\b(?:List|Set|Map)(?=<)/,
+      relevance: 2
+    }
   ];
+
+  // `Account__c`, `Setting__mdt`: custom names are only in Salesforce.
+  const CUSTOM_TYPE = {
+    scope: 'type',
+    match: /(?<!\.)\b[a-z]\w*__(?:c|e|mdt|x|b)\b(?=\s+[a-z])/,
+    relevance: 8
+  };
+
+  const TYPE_PARTS = [
+    TYPE_ARGS,
+    GENERIC_TYPE,
+    ...NAMESPACES,
+    TYPE_NAME,
+    DOT,
+    COMMA,
+    BRACKETS
+  ];
+
+  // `()` or `(Type name`: the start of a parameter list in a declaration
+  const PARAMS_AHEAD =
+    '(?=\\s*\\(\\s*(?:\\)|(?:final\\s+)?' +
+    `${DOTTED_IDENT}(?:\\s*<[\\w\\s.,<>[\\]]*>)?(?:\\s*\\[\\s*\\])?\\s+[a-z]))`;
+
+  // Types and declaration keywords of other languages. See ILLEGALS.
+  const FOREIGN_TYPES =
+    '\\b(?:bool|char|const|def|fn|func|function|int|let|struct|unsigned|var)\\b';
+  const FOREIGN_IMPORTS =
+    '\\b(?:import|include|namespace|package|require|using)\\b';
+
+  // `Account` in `Account acct;`, `Account getAccount()`, `for (Account a : x)`
+  const DECLARED_TYPE = {
+    scope: 'type',
+    match: regex.concat(
+      // The first name in `merge account duplicate;` is not a type.
+      `\\b(?<!\\bmerge\\s)${NOT_RESERVED}(?!${FOREIGN_TYPES})${IDENT}\\b`,
+      `(?=(?:\\.${IDENT}){0,5}(?:\\s*\\[\\s*\\])?\\s+${IDENT}`,
+      `(?:\\s*(?:=(?![=>])|[;:,){])|${PARAMS_AHEAD}))`
+    ),
+    relevance: 1
+  };
+
+  // The position right after a type, as in `Account |acct` and `List<Id> |ids`.
+  // The type must be on the same line, so that the last word of a `//` comment
+  // is not a type.
+  const AFTER_TYPE = `(?<=(?:\\w|[\\w>\\]]>|\\])[ \\t]+)(?<!${words(NOT_TYPES, DECLARATION_WORDS)}[ \\t]+)`;
+
+  // `acct` in `Account acct;`, and `total` in `total = 5;`
+  const VARIABLE_NAME = {
+    scope: 'variable',
+    match: regex.either(
+      // `Id` is always a type, as in `new Account(Id = accountId)`.
+      `\\b(?!id\\b)${NAME}(?=\\s*=(?![=>]))`,
+      `\\b(?=[a-z])${AFTER_TYPE}${NOT_RESERVED}${IDENT}(?=\\s*[;:,)])`
+    ),
+    relevance: 0
+  };
+
+  // `new Account(`, `new Database.DMLOptions()`, `acct instanceof Account`
+  const TYPE_AFTER_KEYWORD = [
+    {
+      // `new Database.DMLOptions()`
+      match: [
+        /\bnew/,
+        SPACE,
+        regex.concat(words(SYSTEM_CLASSES, SYSTEM_ENUMS), /(?=\.)/),
+        /\./,
+        regex.concat(IDENT, PARENS_AHEAD)
+      ],
+      scope: {
+        1: 'keyword',
+        3: 'built_in',
+        4: 'punctuation',
+        5: 'title.function.invoke'
+      }
+    },
+    {
+      // `new System.HttpRequest()`
+      match: [
+        /\bnew/,
+        SPACE,
+        regex.concat(words(NAMESPACE_LIST), /(?=\.)/),
+        /\./,
+        regex.concat(IDENT, PARENS_AHEAD)
+      ],
+      scope: { 1: 'keyword', 3: 'built_in', 4: 'punctuation', 5: 'keyword' }
+    },
+    {
+      // `new Outer.Inner()`
+      match: [
+        /\bnew/,
+        SPACE,
+        `${IDENT}(?=\\.)`,
+        /\./,
+        regex.concat(IDENT, PARENS_AHEAD)
+      ],
+      scope: {
+        1: 'keyword',
+        3: 'title.class',
+        4: 'punctuation',
+        5: 'title.function.invoke'
+      }
+    },
+    {
+      match: [
+        /\b(?:new|instanceof)/,
+        SPACE,
+        regex.concat(BUILT_IN_NAMES, /(?=\.)/),
+        /\./,
+        IDENT
+      ],
+      scope: { 1: 'keyword', 3: 'built_in', 4: 'punctuation', 5: 'type' }
+    },
+    {
+      match: [/\b(?:new|instanceof)/, SPACE, `${IDENT}(?=\\.)`, /\./, IDENT],
+      scope: { 1: 'keyword', 3: 'type', 4: 'punctuation', 5: 'type' }
+    },
+    {
+      match: [/\b(?:new|instanceof)/, SPACE, IDENT],
+      scope: { 1: 'keyword', 3: 'type' }
+    }
+  ].map((mode) => ({ ...mode, relevance: 1 }));
+
+  // `(Account) record`, `(List<Account>) Trigger.new`
+  const CAST = {
+    begin: regex.concat(
+      /\((?<=(?:[=(,?:!&|+{]|\breturn)\s*\()/,
+      `(?=\\s*${DOTTED_IDENT}(?:\\s*<[\\w\\s.,<>[\\]]*>)?(?:\\[\\])?\\s*\\)\\s*[\\w('[])`
+    ),
+    beginScope: 'punctuation',
+    end: /\)/,
+    endScope: 'punctuation',
+    contains: TYPE_PARTS,
+    relevance: 0
+  };
+
+  // `DmlException e` in a catch block
+  const EXCEPTION = {
+    match: [
+      `\\b(?:${IDENT}\\.){0,5}\\w*Exception`,
+      SPACE,
+      `${IDENT}(?=\\s*[)=;])`
+    ],
+    scope: { 1: 'title.class', 3: 'variable' },
+    relevance: 2
+  };
+
+  /* ------------------------------------------------------------- COMMENTS */
+
+  // The inner rule reads a run of spaces in 1 step. Without it, the rules in
+  // `hljs.COMMENT` read the run again from each space.
+  const SPACES = { match: / +(?= )/, relevance: 0 };
+
+  const COMMENT_LINE = hljs.COMMENT(/\/\//, /$/, {
+    contains: [SPACES],
+    relevance: 0
+  });
+
+  const DOC_TAG_AHEAD = `[ \\t]*@(?:${DOC_TAGS.join('|')})\\b(?!-)`;
+
+  // The `*` at the start of a comment line, inside code or a parameter list.
+  // It keeps the color of the comment.
+  const COMMENT_LEADER = {
+    scope: 'comment',
+    match: `^[ \\t]*\\*(?!\\/)(?!${DOC_TAG_AHEAD})`,
+    relevance: 0
+  };
+
+  // `{@code ...}` and `@example` get their contents below, after APEX_PARTS.
+  // The scope lets a theme show this code in the same colors as other Apex.
+  const DOC_CODE = {
+    scope: 'code',
+    begin: /(?=[^}])/,
+    endsWithParent: true,
+    excludeEnd: true,
+    keywords: KEYWORDS,
+    contains: [],
+    relevance: 0
+  };
+
+  // `(String street, String city)` or `(String, String)`
+  const DOC_REFERENCE_PARAMS = [
+    COMMENT_LEADER,
+    {
+      scope: 'variable',
+      match: `\\b(?=[a-z])(?<=[\\w>\\]][ \\t]+)${IDENT}(?=\\s*[,)])`,
+      relevance: 0
+    },
+    ...TYPE_PARTS
+  ];
+
+  const DOC_REFERENCES = [
+    {
+      // `@see Class#method(String name)`, `{@link #method(String)}`
+      begin: [
+        /@(?:see|link)/,
+        /[ \t]+/,
+        `(?:${IDENT}(?:\\.${IDENT}){0,5}?(?=[.#]))?`,
+        /\.?/,
+        `#?${IDENT}`,
+        /[ \t]*\(/
+      ],
+      beginScope: {
+        1: 'doctag',
+        3: 'title.class',
+        4: 'punctuation',
+        5: 'title.function'
+      },
+      end: /\)|(?=\*\/)/,
+      contains: DOC_REFERENCE_PARAMS,
+      relevance: 0
+    },
+    {
+      // `@see Class#member`, `{@link #member}`
+      match: [
+        /@(?:see|link)/,
+        /[ \t]+/,
+        `(?:${DOTTED_IDENT})?`,
+        `#${IDENT}(?:\\[\\d+\\])?`
+      ],
+      scope: { 1: 'doctag', 3: 'title.class', 4: 'title.function' },
+      relevance: 0
+    },
+    {
+      // `@see Class`, `@see Class.method[3]`, `{@link Class.InnerClass}`
+      match: [
+        /@(?:see|link)/,
+        /[ \t]+/,
+        `${DOTTED_IDENT}(?:\\[\\d+\\])?(?![\\w:/@])`
+      ],
+      scope: { 1: 'doctag', 3: 'title.class' },
+      relevance: 0
+    },
+    {
+      match: [/@(?:throws|exception)/, /[ \t]+/, DOTTED_IDENT],
+      scope: { 1: 'doctag', 3: 'title.class' },
+      relevance: 0
+    },
+    {
+      match: [/@param/, /[ \t]+/, IDENT],
+      scope: { 1: 'doctag', 3: 'variable' },
+      relevance: 0
+    }
+  ];
+
+  // All other tags. The `@` of an email address is not a tag.
+  const DOC_TAG = {
+    scope: 'doctag',
+    match: /(?<![\w.])@[a-z][\w-]*/,
+    relevance: 0
+  };
+
+  const DOC_BRACE_TAGS = [
+    {
+      // `{@code ...}`
+      begin: [/\{\s*/, /@code\b/],
+      beginScope: { 2: 'doctag' },
+      end: /\}|(?=\*\/)/,
+      contains: [DOC_CODE],
+      relevance: 0
+    },
+    {
+      // `{@literal ...}`: the text has no other meaning.
+      begin: [/\{\s*/, /@literal\b/],
+      beginScope: { 2: 'doctag' },
+      end: /\}|(?=\*\/)/,
+      relevance: 0
+    }
+  ];
+
+  const COMMENT_BLOCK = hljs.COMMENT(/\/\*/, /\*\//, {
+    contains: [
+      SPACES,
+      ...DOC_BRACE_TAGS,
+      {
+        // `@example`, alone on its line, with code below it. If `{@code` is on
+        // the next line, the rule for `{@code` highlights the code.
+        begin: /(?<![\w.])@example(?=[ \t]*$)(?![ \t]*\n[ \t]*\*?[ \t]*\{@)/,
+        beginScope: 'doctag',
+        end: `(?=^[ \\t]*\\*?${DOC_TAG_AHEAD})|(?=\\*\\/)`,
+        contains: [DOC_CODE],
+        relevance: 0
+      },
+      ...DOC_REFERENCES,
+      DOC_TAG,
+      {
+        // `[label](URL)`
+        match: [/\[/, /[^[\]\n]+/, /\]\(/, /[^()\s]+/, /\)/],
+        scope: { 2: 'string', 4: 'link' },
+        relevance: 0
+      },
+      {
+        scope: 'link',
+        match: /https?:\/\/[-\w+&@#/%?=~|!:,.;]*[-\w+&@#/%=~|]/,
+        relevance: 0
+      },
+      {
+        scope: 'string',
+        begin: /'''/,
+        end: /'''|(?=\*\/)/,
+        relevance: 0
+      },
+      {
+        // The single quotes must be around a text, so that the apostrophe in
+        // `don't` does not start a string.
+        scope: 'string',
+        match: /`[^`\n]+`|"[^"\n]*"|(?<!\w)'(?=[^\s'])[^'\n]*'(?!\w)/,
+        relevance: 0
+      },
+      {
+        // dates
+        scope: 'literal',
+        match: /\b(?:\d{4}-\d{1,2}-\d{1,2}|\d{1,2}\/\d{1,2}\/\d{4})\b/,
+        relevance: 0
+      },
+      {
+        // version numbers
+        scope: 'number',
+        match: /\b\d+\.\d+(?:\.\d+)?(?:-\w+)*\b/,
+        relevance: 0
+      }
+    ],
+    relevance: 0
+  });
+
+  const COMMENTS = [COMMENT_BLOCK, COMMENT_LINE];
+
+  /* ---------------------------------------------------------------- SOQL */
+
+  const SOQL_DATE_LITERALS = [
+    {
+      match: [
+        /\b(?:(?:NEXT|LAST)_N_(?:DAY|WEEK|MONTH|QUARTER|YEAR|FISCAL_QUARTER|FISCAL_YEAR)S|N_(?:DAY|WEEK|MONTH|QUARTER|YEAR|FISCAL_QUARTER|FISCAL_YEAR)S_AGO)/,
+        /\s*:\s*/,
+        /\d+/
+      ],
+      scope: { 1: 'keyword', 2: 'operator', 3: 'number' },
+      relevance: 8
+    },
+    {
+      scope: 'keyword',
+      match:
+        /\b(?:NEXT|LAST|THIS)_(?:90_DAY|DAY|FISCAL_QUARTER|FISCAL_YEAR|MONTH|QUARTER|WEEK|YEAR)S?\b/,
+      relevance: 8
+    },
+    { scope: 'keyword', match: /\b(?:TODAY|TOMORROW|YESTERDAY)\b/ }
+  ];
+
+  const SOQL_DATE = {
+    scope: 'number',
+    match:
+      /\b\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[-+]\d{2}:\d{2})?)?\b/,
+    relevance: 0
+  };
+
+  const APEX_CALL = {
+    scope: 'title.function.invoke',
+    match: `\\b${IDENT}(?=\\s*\\()`,
+    relevance: 0
+  };
+
+  const BIND_PARTS = [
+    ...STRINGS,
+    NUMBERS,
+    ...TYPE_AFTER_KEYWORD,
+    TYPE_ARGS,
+    ...NAMESPACES,
+    APEX_CALL,
+    { scope: 'variable', match: IDENT, relevance: 0 },
+    OPERATORS,
+    DOT,
+    COMMA
+  ];
+  const BIND_GROUPS = [
+    [/\(/, /\)/],
+    [/\[/, /\]/],
+    [/\{/, /\}/]
+  ].map(([begin, end]) => ({
+    begin,
+    beginScope: 'punctuation',
+    end,
+    endScope: 'punctuation',
+    contains: ['self'],
+    relevance: 0
+  }));
+  for (const group of BIND_GROUPS) {
+    group.contains = [...BIND_GROUPS, ...BIND_PARTS];
+  }
+
+  // `:accountIds`, `:Trigger.newMap.keySet()`, `:new Set<Id>{ a, b }`
+  const SOQL_BIND = {
+    begin: /:\s*(?=[a-z('])(?!(?:LAST|NEXT)_N_)/,
+    beginScope: 'operator',
+    end: /(?=[\s,)\]])/,
+    contains: [...BIND_GROUPS, ...BIND_PARTS],
+    relevance: 0
+  };
+
+  const SOQL_QUERY = {
+    scope: 'soql',
+    begin: /\[(?=\s*(?:SELECT|FIND)\b)/,
+    beginScope: 'punctuation',
+    end: /\]/,
+    endScope: 'punctuation',
+    keywords: { literal: LITERALS_LIST },
+    contains: [
+      ...COMMENTS,
+      COMMENT_LEADER,
+      ...STRINGS,
+      SOQL_DATE,
+      ...SOQL_DATE_LITERALS,
+      NUMBERS,
+      SOQL_BIND,
+      {
+        match: [/\bFROM/, SPACE, IDENT, /\.?/, `(?:${IDENT})?`],
+        scope: { 1: 'keyword', 3: 'type', 4: 'punctuation', 5: 'type' }
+      },
+      {
+        scope: 'title.function',
+        match: regex.either(
+          /\b(?:GROUP|ORDER)\s+BY\b/,
+          `(?<!\\.)${words(SOQL_DATE_SELECT_FUNCTIONS, SOQL_FUNCTIONS)}`
+        )
+      },
+      {
+        scope: 'keyword',
+        match: `(?<!\\.)${words(SOQL_KEYWORDS, SOQL_OPERATORS)}(?!\\.)`
+      },
+      OPERATORS,
+      PARENS,
+      COMMA,
+      DOT
+    ],
+    relevance: 10
+  };
+
+  /* --------------------------------------------------------- DECLARATIONS */
+
+  /**
+   * @param {string} name a regular expression for the annotation name
+   * @param {number} relevance
+   */
+  const annotation = (name, relevance) => [
+    {
+      // `@SuppressWarnings('PMD')`. The parenthesis can be on the next line.
+      scope: 'meta',
+      begin: [`@${name}\\b`, /\s*/, /\(/],
+      beginScope: { 3: 'punctuation' },
+      end: /\)/,
+      endScope: 'punctuation',
+      keywords: { literal: LITERALS_LIST },
+      contains: [
+        ...COMMENTS,
+        ...STRINGS,
+        NUMBERS,
+        { scope: 'keyword', match: `${IDENT}(?=\\s*=)`, relevance: 0 },
+        OPERATORS,
+        COMMA
+      ],
+      illegal: /"/,
+      relevance
+    },
+    { scope: 'meta', match: `@${name}\\b`, relevance }
+  ];
+
+  // Annotations that are only in Apex
+  const APEX_ANNOTATIONS =
+    '(?:AuraEnabled|future|InvocableMethod|InvocableVariable|IsTest|NamespaceAccessible|RemoteAction|TestSetup|TestVisible)';
+
+  const ANNOTATIONS = [
+    ...annotation(APEX_ANNOTATIONS, 10),
+    ...annotation(`(?!Override\\b)${IDENT}`, 0)
+  ];
+
+  // `trigger AccountTrigger on Account (before insert, after update)`
+  const TRIGGER_DECLARATION = {
+    begin: [/\btrigger/, SPACE, IDENT, SPACE, /on/, SPACE, IDENT, /\s*/, /\(/],
+    beginScope: {
+      1: 'keyword',
+      3: 'title.class',
+      5: 'operator',
+      7: 'type',
+      9: 'punctuation'
+    },
+    end: /\)/,
+    endScope: 'punctuation',
+    contains: [
+      ...COMMENTS,
+      {
+        scope: 'keyword',
+        match: /\b(?:before|after)\s+(?:insert|update|delete|undelete)\b/
+      },
+      COMMA
+    ],
+    relevance: 10
+  };
+
+  const CLASS_SHARING = {
+    scope: 'keyword',
+    match: /\b(?:with|without|inherited)\s+sharing\b/,
+    relevance: 10
+  };
+
+  // `class Name extends Parent implements Database.Batchable<SObject>`
+  const CLASS_DECLARATION = {
+    begin: [/(?<!\.)\b(?:class|interface)/, SPACE, IDENT],
+    beginScope: { 1: 'keyword', 3: 'title.class' },
+    end: /(?=\{)/,
+    contains: [
+      ...COMMENTS,
+      {
+        scope: 'keyword',
+        match: /\b(?:extends|implements)\b/,
+        relevance: 0
+      },
+      TYPE_ARGS,
+      { scope: 'built_in', match: `${IDENT}(?=\\.)`, relevance: 0 },
+      { scope: 'title.class.inherited', match: IDENT, relevance: 0 },
+      DOT,
+      COMMA
+    ],
+    relevance: 3
+  };
+
+  const CONSTANT = { scope: 'variable.constant', match: IDENT, relevance: 0 };
+
+  // `enum Season { WINTER, SPRING }`
+  const ENUM_DECLARATION = {
+    begin: [/\benum/, SPACE, IDENT, /\s*/, /\{/],
+    beginScope: { 1: 'keyword', 3: 'title.class', 5: 'punctuation' },
+    end: /\}/,
+    endScope: 'punctuation',
+    contains: [...COMMENTS, CONSTANT, COMMA],
+    relevance: 0
+  };
+
+  // `(String name, List<Account> accounts)` in a declaration
+  const PARAMS_DECLARATION = {
+    scope: 'params',
+    begin: /\(/,
+    beginScope: 'punctuation',
+    end: /\)/,
+    endScope: 'punctuation',
+    keywords: KEYWORDS,
+    contains: [
+      ...COMMENTS,
+      ...ANNOTATIONS,
+      { scope: 'keyword', match: /\bfinal\b/, relevance: 0 },
+      {
+        scope: 'variable',
+        match: `\\b(?=[a-z])(?<=[\\w>\\]]\\s+)${IDENT}(?=\\s*[,)])`,
+        relevance: 0
+      },
+      ...TYPE_PARTS
+    ],
+    endsParent: true,
+    relevance: 0
+  };
+
+  // `getAccount` in `Account getAccount(Id accountId)`, and constructors
+  const METHOD_DECLARATION = {
+    begin: `\\b(?=[a-z])${AFTER_TYPE}${IDENT}\\b${PARAMS_AHEAD}`,
+    beginScope: 'title.function',
+    end: /(?=[^\s(])/,
+    contains: [PARAMS_DECLARATION],
+    relevance: 4
+  };
+
+  // `total { get; set; }`
+  const PROPERTY = {
+    scope: 'property',
+    match: `${NAME}(?=\\s*\\{\\s*(?:(?:public|private|protected|global)\\s+)?(?:get|set)\\s*[;{])`,
+    relevance: 5
+  };
+
+  /* ---------------------------------------------------------- STATEMENTS */
+
+  const SWITCH = { scope: 'keyword', match: /\bswitch\s+on\b/, relevance: 5 };
+
+  // `when 1, 2 {`, `when SPRING {`, `when Account acct {`, `when else {`
+  const WHEN = {
+    begin: /(?<!\.)\bwhen\b/,
+    beginScope: 'keyword',
+    end: /(?=[{;}])/,
+    keywords: { literal: LITERALS_LIST },
+    contains: [
+      ...COMMENTS,
+      ...STRINGS,
+      NUMBERS,
+      { scope: 'keyword', match: /\belse\b/, relevance: 0 },
+      { scope: 'literal', match: words(LITERALS_LIST), relevance: 0 },
+      {
+        match: [IDENT, SPACE, `${IDENT}(?=\\s*\\{)`],
+        scope: { 1: 'type', 3: 'variable' },
+        relevance: 0
+      },
+      { scope: 'type', match: `${IDENT}(?=\\.)`, relevance: 0 },
+      CONSTANT,
+      COMMA,
+      DOT,
+      PARENS
+    ],
+    relevance: 0
+  };
+
+  // `update as user accounts;`
+  const DML_ACCESS = {
+    scope: 'keyword',
+    match: /\bas\s+(?:user|system)\b/,
+    relevance: 5
+  };
+
+  const METHOD_CALL = [
+    {
+      scope: 'title.function.invoke',
+      match: `(?=[a-z])(?<=\\.)${IDENT}(?=\\s*\\()`,
+      relevance: 0
+    },
+    {
+      scope: 'title.function.invoke',
+      match: `${NAME}(?=\\s*\\()`,
+      relevance: 0
+    }
+  ];
+
+  // `Account.class`
+  const CLASS_LITERAL = {
+    scope: 'keyword',
+    match: /(?=c)(?<=\.)class\b/,
+    relevance: 0
+  };
+
+  // `Name` in `acct.Name`. Without this rule, a member with the name of a
+  // keyword or a type, such as `record.Date`, gets the scope of that word.
+  const MEMBERS = [
+    {
+      // `Status__c`, `Owner__r`: custom names are only in Salesforce.
+      scope: 'property',
+      match: /(?=[a-z])(?<=\.)[a-z]\w*__(?:c|r|e|mdt|x)\b/,
+      relevance: 5
+    },
+    {
+      scope: 'property',
+      match: `(?=[a-z])(?<=\\.)${IDENT}`,
+      relevance: 0
+    }
+  ];
+
+  // `accountId` in `new Account(Id = accountId)`, `a` in `doWork(a)`, and `acct`
+  // in `acct.Name`. A class name before a dot looks the same as a variable, so
+  // it has this scope too. The words of other languages stay free for ILLEGALS.
+  const LONE_NAME = {
+    scope: 'variable',
+    match: `(?!${words(TYPES)}|${FOREIGN_TYPES}|${FOREIGN_IMPORTS})${NAME}\\b(?!\\s*\\()`,
+    relevance: 0
+  };
+
+  const SALESFORCE_ID = [
+    {
+      // `Id accountId`
+      scope: 'type',
+      match: /(?<!\.)\bId\b(?=[ \t]+[a-z]\w*[ \t]*[=;,):])/,
+      relevance: 5
+    },
+    {
+      scope: 'type',
+      match: /(?<!\.)\bId\b/,
+      relevance: 0
+    }
+  ];
+
+  // Text that is not valid in Apex. Highlight.js uses this only to detect the
+  // language of a text.
+  const ILLEGALS = [
+    /["`#\\$]/,
+    /<\/|<!--/,
+    /->|::|:=/,
+    `^\\s*${FOREIGN_IMPORTS}\\s`,
+    `${FOREIGN_TYPES}\\s+[a-z_]`,
+    /@Override\b/,
+    /<>\(/, // `new ArrayList<>()`
+    /\}\s*=(?!=)/, // `{ get; set; } = value;`
+    /(?<!\w)_\w/
+  ];
+
+  /* ------------------------------------------------------------- LANGUAGE */
+
+  const APEX_PARTS = [
+    ...ANNOTATIONS,
+    ...STRINGS,
+    NUMBERS,
+    SOQL_QUERY,
+    TRIGGER_DECLARATION,
+    CLASS_SHARING,
+    CLASS_DECLARATION,
+    ENUM_DECLARATION,
+    SWITCH,
+    WHEN,
+    DML_ACCESS,
+    COLLECTIONS[0],
+    ...TYPE_AFTER_KEYWORD,
+    CAST,
+    EXCEPTION,
+    TYPE_ARGS,
+    COLLECTIONS[1],
+    GENERIC_TYPE,
+    METHOD_DECLARATION,
+    PROPERTY,
+    ...NAMESPACES,
+    CLASS_LITERAL,
+    CUSTOM_TYPE,
+    SALESFORCE_ID[0],
+    DECLARED_TYPE,
+    VARIABLE_NAME,
+    ...METHOD_CALL,
+    ...MEMBERS,
+    SALESFORCE_ID[1],
+    LONE_NAME,
+    OPERATORS,
+    PARENS,
+    BRACKETS,
+    COMMA,
+    SEMICOLON,
+    DOT
+  ];
+
+  // Code in a comment. A `}` ends `{@code`, so match the `{` and `}` in pairs.
+  const DOC_BLOCK = {
+    begin: /\{/,
+    beginScope: 'punctuation',
+    end: /\}|(?=\*\/)/,
+    endScope: 'punctuation',
+    keywords: KEYWORDS,
+    relevance: 0
+  };
+  DOC_CODE.contains = [
+    COMMENT_LEADER,
+    ...DOC_BRACE_TAGS,
+    {
+      // `{@link Foo}` in code. An annotation after a `{` is not a tag.
+      begin: `\\{(?=@(?!${APEX_ANNOTATIONS}\\b)[a-z])`,
+      end: /\}|(?=\*\/)/,
+      contains: [...DOC_REFERENCES, DOC_TAG],
+      relevance: 0
+    },
+    // `<br>` tags for ApexDox
+    { scope: 'comment', match: /<br\s*\/?>/, relevance: 0 },
+    hljs.COMMENT(/\/\//, /$|(?=\*\/)/, { contains: [SPACES], relevance: 0 }),
+    ...APEX_PARTS,
+    DOC_BLOCK
+  ];
+  DOC_BLOCK.contains = DOC_CODE.contains;
 
   return {
     name: 'Apex',
     aliases: ['apex', 'lightning', 'soql', 'sosl'],
     case_insensitive: true, // language is case-insensitive
-    disableAutodetect: false,
-    ignoreIllegals: false,
     keywords: KEYWORDS,
-    beginKeywords: 'Id', //TODO: Check this
     illegal: ILLEGALS,
-    contains: [...APEX_PARTS]
+    contains: [...COMMENTS, ...APEX_PARTS, CURLIES]
   };
-
-  /*   // * Can use later; omitted for now
-  const CUSTOM_METADATA = {
-    // Custom fields, types, etc.
-    match: [
-      /(?<=[^\w\.])/,
-      regex.concat(
-        /\b/,
-        APEX_IDENT_RE,
-        /__(c|pc|r|b|e|mdt|x|share|kav|ka|history|del|s)/,
-        /\b/
-      ),
-      /(?=[\(\s;,])/
-    ],
-    scope: {
-      2: 'type'
-    },
-    relevance: 10
-  }; */
 }

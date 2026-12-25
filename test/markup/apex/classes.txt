@@ -1,0 +1,23 @@
+@SuppressWarnings('PMD.ExcessivePublicCount')
+public without sharing virtual class TriggerHandler {
+	private static final Integer MAX_SIZE = 5;
+	private Account acct;
+	Outer.Inner first, second;
+	public String name { get; private set; }
+	public Integer total {
+		get { return total ?? 0; }
+		set;
+	}
+
+	public TriggerHandler() { this(5); }
+	protected TriggerHandler(Integer size) { super(); this.size = size; }
+	public static Map<String, List<Account>> getAll(final Set<Id> ids, Account[] accts) { return null; }
+	public Database.QueryLocator start(Database.BatchableContext context) { return null; }
+
+	public enum Season { WINTER, SPRING }
+	interface Shape extends Drawable { Double area(); }
+	class Batch extends Base.Job implements Queueable, Database.Batchable<SObject> { }
+}
+public Id id { get; private set; }
+Object inner = new Outer.Inner(first);
+Account copy = new Account(Id = recordId);

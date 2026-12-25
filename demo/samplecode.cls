@@ -1,81 +1,91 @@
 /**
-  * Provides services for geolocation and address conversion.
-  * @author Dennis Smith
-  * @version 0.3.0-beta4
-  * <br>
-  * {@hidden this is a 
-  * hidden comment}
-  * This string might contain malicious or unexpected characters,
-  * like a {@literal <script>} tag or a backslash {@literal \}.
-  * @since 4/11/2000
-  * @see class.method
-  * @see class
-  * @see class#method `should not highlight`
-  * @see class.class.method
-  * {@link class.class.method}
-  * {@link class.method}
-  * @see class.class.method[3]
-  * @see https://github.com
-  * {@link class#member}
-  * {@link https://github.com}
-  * {@link #member}
-  * {@link class#Constructor}
-  * {@link class}
-  * {@link "text-string"}
-  * {@link <a href="URL">label</a>}
-  * @throws AccountManager.AccountException if 
-  * accountName is invalid or if DML operation fails.
-  * @deprecated in 0.2.0. Use {@link #geocodeAddress(
-  * String street,
-  * String city,
-  * String state,
-  * String postalCode,
-  * String country)} instead.
-  * {@code
-  * try {
-  *   GeolocationService.Coordinates coords = GeolocationService.geocodeAddress(
-  *     '415 Mission St',
-  *     'San Francisco',
-  *     'CA',
-  *     '94105',
-  *     'USA'
-  *   );
-  * } 
-  * catch (GeolocationService.GeocodingException e) {
-  *   // handle failure
-  * }
-  * RecordTypes.getAvailableRecordTypesForSelectList('Account')
-  * <br><br>
-  * System.SelectOption[value='<SFID>', label='Available', disabled='false']
-  * System.SelectOption[value='<SFID>', label='Default', disabled='false']
-  * System.SelectOption[value='<SFID>', label='Inactive', disabled='true']
-  * }
-  * @example
-  * {@code
-  * Account a;
-  * try {
-  *  a = new AccountManager().createAccount('Acme', 'Agriculture');
-  * } catch (AccountManager.AccountException caught) {
-  *   LOGGER.log(caught);
-  *   // further exception handling
-  * }
-  * }
-  */
+ * Provides services for geolocation and address conversion.
+ * @author Dennis Smith
+ * @author [Dennis Smith](http://github.com/dsmith)
+ * @version 0.3.0-beta4
+ * {@hidden this is a
+ * hidden comment}
+ * @since 0.1.0
+ * This string might contain malicious or unexpected characters,
+ * like a {@literal <script>} tag or a backslash {@literal \}.
+ * @since 4/11/2000
+ * @throws SpecialException
+ * @see class.method
+ * @see class
+ * @see class#method `should not highlight`
+ * @see class.class.method
+ * {@link class.class.method}
+ * {@link class.method}
+ * @see class.class.method[3]
+ * @see https://github.com
+ * {@link class#member}
+ * {@link https://github.com}
+ * {@link #member}
+ * {@link class#Constructor}
+ * {@link class}
+ * {@link "text-string"}
+ * {@link <a href="URL">label</a>}
+ * @deprecated in 0.2.0. Use {@link #geocodeAddress(
+ * String street,
+ * String city,
+ * String state,
+ * String postalCode,
+ * String country)} instead.
+ * {@code
+ * try {
+ *   GeolocationService.Coordinates coords = GeolocationService.geocodeAddress(
+ *     '415 Mission St',
+ *     'San Francisco',
+ *     'CA',
+ *     '94105',
+ *     'USA'
+ *   );
+ * }
+ * catch (GeolocationService.GeocodingException e) {
+ *   // handle failure
+ * }
+ * RecordTypes.getAvailableRecordTypesForSelectList('Account')
+ * <br><br>
+ * System.SelectOption[value='<SFID>', label='Available', disabled='false']
+ * }
+ * @example
+ * {@code
+ * Account a;
+ * try {
+ *  a = new AccountManager().createAccount('Acme', 'Agriculture');
+ * } catch (AccountManager.AccountException caught) {
+ *   LOGGER.log(caught);
+ *   // further exception handling
+ * }
+ * }
+ */
+/**
+ * Provides services for geolocation and address conversion.
+ * @author [Dennis Smith](http://github.com/dsmith)
+ * @version 0.3.0
+ * @since 0.1.0
+ */
 global with sharing class GeolocationService {
-  /**
-   * Represents geographic coordinates (latitude and longitude).
-   */
-  global class Coordinates {
-    @AuraEnabled
-    public Decimal latitude;
-    @AuraEnabled
-    public Decimal longitude;
+	public void method() {
+		ChatterAnswers.Decimal.run();
+		Decimal.run();
+	}
 
-    global Coordinates(Decimal lat, Decimal lon) {
-      this.latitude = lat;
-      this.longitude = lon;
-    }
-  }
+	/**
+	 * Represents geographic coordinates (latitude and longitude).
+	 */
+	global class Coordinates {
+		@AuraEnabled
+		public Decimal latitude;
+		@AuraEnabled
+		public Decimal longitude;
+
+		global Coordinates(Decimal lat, Decimal lon) {
+			this.latitude = lat;
+			this.longitude = lon;
+		}
+	}
+
 
   /**
    * Converts a full address string to approximate latitude
@@ -83,9 +93,13 @@ global with sharing class GeolocationService {
    * longer be used due to its reliance on an older, less accurate geocoding 
    * service and simpler parsing logic. It may not handle all address formats
    * correctly and has a lower success rate.
+   * @see class.method
+   * @see class
    * @param fullAddress The complete address string
    * (e.g., "123 Main St, Anytown, CA 90210, USA").
    * @return A `Coordinates` object representing the approximate latitude and longitude.
+   * @throws AccountManager.AccountException if 
+   * accountName is invalid or if DML operation fails.
    * @throws DeprecatedMethodCalledException If this method is invoked,
    * informing the user to migrate to the newer, more robust `geocodeAddress` method.
    * @deprecated in 0.2.0. Use @see #geocodeAddress(
@@ -98,11 +112,35 @@ global with sharing class GeolocationService {
    */
   @Deprecated
   global static Coordinates convertAddressToCoordinates(String fullAddress) {
+   /*  String thrownMessage = '''
+   The method `GeolocationService.convertAddressToCoordinates(String fullAddress)` is deprecated. 
+        Please use `GeolocationService.geocodeAddress(String street, String city, String state, String postalCode, String country)` 
+        for all new and existing address-to-coordinate conversions to ensure better accuracy and reliability.
+        '''; */
+    String thrownMessage = '''
+    The method `GeolocationService.convertAddressToCoordinates(String fullAddress)` is deprecated. 
+        Please use `GeolocationService.geocodeAddress(String street, String city, String state, String postalCode, String country)` 
+        for all new and existing address-to-coordinate conversions to ensure better accuracy and reliability.
+        ''';
     throw new DeprecatedMethodCalledException(
       'The method `GeolocationService.convertAddressToCoordinates(String fullAddress)` is deprecated. ' +
         'Please use `GeolocationService.geocodeAddress(String street, String city, String state, String postalCode, String country)` ' +
         'for all new and existing address-to-coordinate conversions to ensure better accuracy and reliability.'
     );
+    String formatted = '''
+      {
+          "Account": "${accountName}",
+          "Last Updated": "${date}"
+      }'''.template(new Map<String, Object> {
+                  'accountName' => 'My Account',
+                  'date' => DateTime.newInstance(2018, 11, 15)
+      });
+      Assert.areEqual('''
+      {
+          "Account": "My Account",
+          "Last Updated": "2018-11-15 08:00:00"
+      }''', formatted);
+    
   }
 
   /**
@@ -151,147 +189,6 @@ global with sharing class GeolocationService {
    */
   global class DeprecatedMethodCalledException extends Exception {
   }
-
-  /**
-   * Exception thrown when a geocoding operation fails.
-   * This provides specific context for issues during address-to-coordinate conversion.
-   */
-  global class GeocodingException extends Exception {
-  }
-}
-
-/**
- * Specifications for the GeolocationService
- * @author Jane Devington
- * @version 0.2.0
- * @see GeolocationService
- * @since 0.1.0
- */
-@IsTest
-private class GeolocationServiceTest {
-  /**
-   * Verifies that known addresses are correctly geocoded to their expected coordinates.
-   * @see GeolocationService#geocodeAddress(
-   * String street,
-   * String city,
-   * String state,
-   * String postalCode,
-   * String country)
-   */
-  @IsTest
-  private static void validAddressShouldReturnCorrectCoordinates() {
-    String street = '415 Mission Street';
-    String city = 'San Francisco';
-    String state = 'CA';
-    String postalCode = '94105';
-    String country = 'USA';
-
-    GeolocationService.Coordinates coords;
-    Test.startTest();
-    coords = GeolocationService.geocodeAddress(
-      street,
-      city,
-      state,
-      postalCode,
-      country
-    );
-    Test.stopTest();
-
-    Assert.isNotNull(
-      coords,
-      'Coordinates should not be null for a valid address.'
-    );
-    Assert.areEqual(
-      37.785834,
-      coords.latitude,
-      'Latitude should match for Salesforce tower.'
-    );
-    Assert.areEqual(
-      -122.406417,
-      coords.longitude,
-      'Longitude should match for Salesforce tower.'
-    );
-  }
-
-  /**
-   * Verifies that calling the geocodeAddress with missing required parameters
-   * throws a GeocodingException.
-   * @see GeolocationService#geocodeAddress(
-   * String street,
-   * String city,
-   * String state,
-   * String postalCode,
-   * String country)
-   * @see GeolocationService#GeocodingException
-   */
-  @IsTest
-  private static void missingRequiredParametersShouldThrowGeocodingException() {
-    String street = ''; // Missing
-    String city = 'San Francisco';
-    String state = 'CA';
-    String postalCode = 94105;
-    String country = 'USA';
-
-    Test.startTest();
-    Boolean caughtException = false;
-    try {
-      GeolocationService.geocodeAddress(
-        street,
-        city,
-        state,
-        postalCode,
-        country
-      );
-    } catch (GeolocationService.GeocodingException e) {
-      caughtException = true;
-      Assert.areEqual(
-        'Street, City, and Postal Code are required for geocoding.',
-        e.getMessage(),
-        'Exception message should indicate missing required fields.'
-      );
-    }
-    Test.stopTest();
-
-    Assert.isTrue(
-      caughtException,
-      'GeocodingException should have been thrown for missing street.'
-    );
-  }
-
-  /**
-   * Verifies that calling the deprecated method throws a
-   * DeprecatedMethodCalledException.
-   * @see GeolocationService#convertAddressToCoordinates(String address)
-   * @see GeolocationService#DeprecatedMethodCalledException
-   */
-  @IsTest
-  private static void deprecatedMethodCallShouldThrowDeprecatedMethodCalledException() {
-    String oldAddress = '123 Deprecated Lane';
-
-    Test.startTest();
-    Boolean caughtException = false;
-    try {
-      GeolocationService.convertAddressToCoordinates(
-        oldAddress
-      );
-    } catch (GeolocationService.DeprecatedMethodCalledException e) {
-      caughtException = true;
-      Assert.isTrue(
-        e.getMessage().contains('is deprecated'),
-        'Exception message should indicate deprecation.'
-      );
-      Assert.isTrue(
-        e.getMessage().contains('Please use'),
-        'Exception message should suggest new method.'
-      );
-    }
-    Test.stopTest();
-
-    Assert.isTrue(
-      caughtException,
-      'DeprecatedMethodCalledException should have been thrown.'
-    );
-  }
 }
 
 @InvocableMethod
@@ -305,16 +202,17 @@ private class GeolocationServiceTest {
       }
 
     }
-}
+
 /**
-	 * @description Given an sObject and `RecordType` DeveloperName, return the `RecordType` Name
-	 * @author {@link [David Schach](https://github.com/dschach)}
-	 * @param  objectName     SObject name (with __c if custom, etc)
-	 * @param  recordTypeDevName `RecordType.DeveloperName` (cannot include spaces)
-	 * @return                RecordType Name
-	 * @example
-	 * RecordTypes.getRecordTypeNameFromDevName('Account','Person_Account')
-	 */
+ * @description Given an sObject and `RecordType` DeveloperName, return the `RecordType` Name
+ * @author {@link [David Schach](https://github.com/dschach)}
+ * @param  objectName     SObject name (with __c if custom, etc)
+ * @param  recordTypeDevName `RecordType.DeveloperName` (cannot include spaces)
+ * @return                RecordType Name
+ * @example
+ * RecordTypes.getRecordTypeNameFromDevName('Account','Person_Account')
+ */
+public void methodName(){
 Map<Id, CustomObject__c> myMap = new Map<Id, CustomObject__c>(
 [SELECT Id, AccountId, MAX(Amount) FROM CustomObject__c WHERE Id NOT IN :newRecordsMap?.keySet()]);
     Map<Id, String> myMap = new Map<Id, String>{a => b, c => d};
@@ -803,9 +701,7 @@ Map<Id, CustomObject__c> myMap = new Map<Id, CustomObject__c>(
     (label='my invocable')
     public void doThis(){
     }
-  }
-
-    @TestSetup
+      @TestSetup
     (TRUEKING=trueking)
     private static void makeData(Boolean a){
       Custom__c c = new Custom__c();
@@ -814,8 +710,13 @@ Map<Id, CustomObject__c> myMap = new Map<Id, CustomObject__c>(
         ConnectApi.insert a;
       }
     }
-
+  
   trigger CTrig on Custom__c (before insert){
     System.debug('inserting a record');
     upsert myRecord__c;
   }
+  }
+
+  
+  
+  

@@ -1,0 +1,8 @@
+# Auto detect text files and perform LF normalization
+* text=auto
+
+# The markup tests compare files byte for byte, so the fixtures keep LF line endings on every system.
+test/** text=auto eol=lf
+
+# Build output, made by the scripts in scripts/
+dist/** linguist-generated

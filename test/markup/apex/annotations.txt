@@ -1,0 +1,6 @@
+@IsTest
+@future(callout=true)
+@AuraEnabled(cacheable=true scope='global')
+@InvocableMethod
+(label='Create a plan' category=77)
+@SuppressWarnings('PMD.AvoidGlobalModifier, PMD.ExcessiveParameterList')
