@@ -1,5 +1,64 @@
 # Changelog
 
+## [1.68.0](https://github.com/highlightjs/highlightjs-apex/compare/v1.66.0...v1.68.0) (2026-12-25)
+
+
+### Features
+
+* **grammar:** Rebuild the Apex grammar ([#147](https://github.com/highlightjs/highlightjs-apex/issues/147)) ([7360488](https://github.com/highlightjs/highlightjs-apex/commit/7360488ca07e73effb45c9ceaed8f80dabc8d2e3))
+* **grammar:** Support FORMULA, WITH options, and SET OPTIONS in SOQL ([#149](https://github.com/highlightjs/highlightjs-apex/issues/149)) ([ce15840](https://github.com/highlightjs/highlightjs-apex/commit/ce15840e2f6fe492f18e54d9a2924c2ec6de7a52))
+* **monokai-apex:** Show SOQL variables in cyan italic ([7360488](https://github.com/highlightjs/highlightjs-apex/commit/7360488ca07e73effb45c9ceaed8f80dabc8d2e3))
+* **package:** Add a CommonJS build ([7360488](https://github.com/highlightjs/highlightjs-apex/commit/7360488ca07e73effb45c9ceaed8f80dabc8d2e3))
+
+
+### Bug Fixes
+
+* **grammar:** Correct literals and long call chains in a bind ([ce15840](https://github.com/highlightjs/highlightjs-apex/commit/ce15840e2f6fe492f18e54d9a2924c2ec6de7a52))
+* **grammar:** Correct the RichMessaging namespace ([7360488](https://github.com/highlightjs/highlightjs-apex/commit/7360488ca07e73effb45c9ceaed8f80dabc8d2e3))
+* **grammar:** Highlight queries that start with a comment ([ce15840](https://github.com/highlightjs/highlightjs-apex/commit/ce15840e2f6fe492f18e54d9a2924c2ec6de7a52))
+* **grammar:** Show an escaped template variable as text ([ce15840](https://github.com/highlightjs/highlightjs-apex/commit/ce15840e2f6fe492f18e54d9a2924c2ec6de7a52))
+* **grammar:** Show the code in a comment in the colors of other Apex ([7360488](https://github.com/highlightjs/highlightjs-apex/commit/7360488ca07e73effb45c9ceaed8f80dabc8d2e3))
+
+
+### Miscellaneous Chores
+
+* Release 1.68.0 ([dab9951](https://github.com/highlightjs/highlightjs-apex/commit/dab9951a82b9ca9576f908daa54119e02205fcd3))
+
+
+### Styles
+
+* **demo:** Indent the sample files with tabs ([#148](https://github.com/highlightjs/highlightjs-apex/issues/148)) ([9c40112](https://github.com/highlightjs/highlightjs-apex/commit/9c40112b0584b1ae497a54dd0eef6dfa79816156))
+
+
+### Documentation
+
+* **demo:** Add samples of the new Apex and SOQL syntax ([ce15840](https://github.com/highlightjs/highlightjs-apex/commit/ce15840e2f6fe492f18e54d9a2924c2ec6de7a52))
+* **developer:** Add a preview page and describe the build ([7360488](https://github.com/highlightjs/highlightjs-apex/commit/7360488ca07e73effb45c9ceaed8f80dabc8d2e3))
+* **readme:** Align the examples with the Highlight.js READMEs ([7360488](https://github.com/highlightjs/highlightjs-apex/commit/7360488ca07e73effb45c9ceaed8f80dabc8d2e3))
+
+
+### Tests
+
+* **grammar:** Test the markup, theme colors, detection, and speed ([7360488](https://github.com/highlightjs/highlightjs-apex/commit/7360488ca07e73effb45c9ceaed8f80dabc8d2e3))
+
+
+### Build System
+
+* **mocha:** Bump mocha from 11.7.5 to 12.0.3 ([#142](https://github.com/highlightjs/highlightjs-apex/issues/142)) ([6e9db22](https://github.com/highlightjs/highlightjs-apex/commit/6e9db228c1b74417872ae1388775f27d984febf9))
+* **prettier-plugin-apex:** Bump prettier-plugin-apex from 2.2.6 to 2.3.0 ([#125](https://github.com/highlightjs/highlightjs-apex/issues/125)) ([4cd671f](https://github.com/highlightjs/highlightjs-apex/commit/4cd671f639e8fd96546e9319e80a15550ba0f2d5))
+* **prettier-plugin-apex:** Bump prettier-plugin-apex from 2.3.0 to 3.0.0 ([#144](https://github.com/highlightjs/highlightjs-apex/issues/144)) ([70e5879](https://github.com/highlightjs/highlightjs-apex/commit/70e587918476e9920c87b78e00b1cf466413c668))
+* **prettier:** Bump prettier from 3.8.1 to 3.10.3 ([#141](https://github.com/highlightjs/highlightjs-apex/issues/141)) ([231ad10](https://github.com/highlightjs/highlightjs-apex/commit/231ad10c461ce628963292ea7f574ac0dda86a69))
+* **prettier:** Ignore the sample files that Prettier cannot check ([9c40112](https://github.com/highlightjs/highlightjs-apex/commit/9c40112b0584b1ae497a54dd0eef6dfa79816156))
+
+
+### Continuous Integration
+
+* **actions/checkout:** Bump actions/checkout from 6 to 7 ([#124](https://github.com/highlightjs/highlightjs-apex/issues/124)) ([5c029d5](https://github.com/highlightjs/highlightjs-apex/commit/5c029d5ece9f0036adb9e5528174db6d901cd68a))
+* **actions/setup-node:** Bump actions/setup-node from 6 to 7 ([#133](https://github.com/highlightjs/highlightjs-apex/issues/133)) ([1c7ca83](https://github.com/highlightjs/highlightjs-apex/commit/1c7ca830a43ab7753d370b2be2cf5a929db7c034))
+* **dependabot:** Rename the workflow file to match its purpose ([#146](https://github.com/highlightjs/highlightjs-apex/issues/146)) ([04edff7](https://github.com/highlightjs/highlightjs-apex/commit/04edff7b231fa4e73ba73702e747bf7cae8e25b1))
+* **github-actions:** Correct the comment about the Prettier check ([af53191](https://github.com/highlightjs/highlightjs-apex/commit/af53191a79231571e72631750bdbe27ab5f0d527))
+* **github-actions:** Run the tests and check the built files ([7360488](https://github.com/highlightjs/highlightjs-apex/commit/7360488ca07e73effb45c9ceaed8f80dabc8d2e3))
+
 ## [1.66.0](https://github.com/highlightjs/highlightjs-apex/compare/v1.5.0...v1.66.0) (2026-05-05)
 
 ### Features
