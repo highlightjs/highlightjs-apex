@@ -84,7 +84,7 @@ ES6 Modules:
 ```html
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlightjs-apex/src/styles/monokai-apex.css" />
 <script type="module">
-	import hljs from 'https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.13.0/build/es/highlight.min.js';
+	import hljs from 'https://cdn.jsdelivr.net/gh/highlightjs/cdn-release/build/es/highlight.min.js';
 	import hljsApex from 'https://cdn.jsdelivr.net/npm/highlightjs-apex/dist/apex.es.min.js';
 
 	hljs.registerLanguage('apex', hljsApex);
@@ -100,7 +100,7 @@ Common JS:
 
 ```html
 <link rel="stylesheet" href="https://unpkg.com/highlightjs-apex/src/styles/monokai-apex.css" />
-<script src="https://unpkg.com/@highlightjs/cdn-assets@11.13.0/highlight.min.js"></script>
+<script src="https://unpkg.com/@highlightjs/cdn-assets/highlight.min.js"></script>
 <script src="https://unpkg.com/highlightjs-apex/dist/apex.min.js"></script>
 <script>
 	hljs.highlightAll();
@@ -112,7 +112,7 @@ ES6 Modules:
 ```html
 <link rel="stylesheet" href="https://unpkg.com/highlightjs-apex/src/styles/monokai-apex.css" />
 <script type="module">
-	import hljs from 'https://unpkg.com/@highlightjs/cdn-assets@11.13.0/es/highlight.min.js';
+	import hljs from 'https://unpkg.com/@highlightjs/cdn-assets/es/highlight.min.js';
 	import hljsApex from 'https://unpkg.com/highlightjs-apex/dist/apex.es.min.js';
 
 	hljs.registerLanguage('apex', hljsApex);
