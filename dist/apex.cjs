@@ -555,12 +555,22 @@ function apex_default(hljs) {
   ];
   const TYPE_ARGS_AHEAD = /<(?=[\w\s.,<>[\]]{1,500}>)/;
   const TYPE_NAME = { scope: "type", match: IDENT, relevance: 0 };
+  const NAMESPACES_IN_TYPE_ARGS = NAMESPACES.map(
+    (mode) => mode.scope[3] === "keyword" ? { ...mode, scope: { ...mode.scope, 3: "type" } } : mode
+  );
   const TYPE_ARGS = {
     begin: regex.concat(TYPE_ARGS_AHEAD, /(?<=\w<|\w\s+<(?=\S))/),
     beginScope: "punctuation",
     end: />/,
     endScope: "punctuation",
-    contains: ["self", ...NAMESPACES, TYPE_NAME, DOT, COMMA, BRACKETS],
+    contains: [
+      "self",
+      ...NAMESPACES_IN_TYPE_ARGS,
+      TYPE_NAME,
+      DOT,
+      COMMA,
+      BRACKETS
+    ],
     relevance: 0
   };
   const GENERIC_TYPE = {
@@ -596,6 +606,7 @@ function apex_default(hljs) {
   ];
   const PARAMS_AHEAD = `(?=\\s*\\(\\s*(?:\\)|(?:final\\s+)?${DOTTED_IDENT}(?:\\s*<[\\w\\s.,<>[\\]]*>)?(?:\\s*\\[\\s*\\])?\\s+[a-z]))`;
   const FOREIGN_TYPES = "\\b(?:bool|char|const|def|fn|func|function|int|let|struct|unsigned|var)\\b";
+  const FOREIGN_IMPORTS = "\\b(?:import|include|namespace|package|require|using)\\b";
   const DECLARED_TYPE = {
     scope: "type",
     match: regex.concat(
@@ -610,12 +621,45 @@ function apex_default(hljs) {
   const VARIABLE_NAME = {
     scope: "variable",
     match: regex.either(
-      `${NAME}(?=\\s*=(?![=>]))`,
+      // `Id` is always a type, as in `new Account(Id = accountId)`.
+      `\\b(?!id\\b)${NAME}(?=\\s*=(?![=>]))`,
       `\\b(?=[a-z])${AFTER_TYPE}${NOT_RESERVED}${IDENT}(?=\\s*[;:,)])`
     ),
     relevance: 0
   };
   const TYPE_AFTER_KEYWORD = [
+    {
+      // `new Database.DMLOptions()`
+      match: [
+        /\bnew/,
+        SPACE,
+        regex.concat(BUILT_IN_NAMES, /(?=\.)/),
+        /\./,
+        regex.concat(IDENT, PARENS_AHEAD)
+      ],
+      scope: {
+        1: "keyword",
+        3: "built_in",
+        4: "punctuation",
+        5: "title.function.invoke"
+      }
+    },
+    {
+      // `new Outer.Inner()`
+      match: [
+        /\bnew/,
+        SPACE,
+        `${IDENT}(?=\\.)`,
+        /\./,
+        regex.concat(IDENT, PARENS_AHEAD)
+      ],
+      scope: {
+        1: "keyword",
+        3: "title.class",
+        4: "punctuation",
+        5: "title.function.invoke"
+      }
+    },
     {
       match: [
         /\b(?:new|instanceof)/,
@@ -690,10 +734,16 @@ function apex_default(hljs) {
         /@(?:see|link)/,
         /[ \t]+/,
         `(?:${IDENT}(?:\\.${IDENT}){0,5}?)?`,
-        `[#.]?${IDENT}`,
+        /[#.]?/,
+        IDENT,
         /[ \t]*\(/
       ],
-      beginScope: { 1: "doctag", 3: "title.class", 4: "title.function" },
+      beginScope: {
+        1: "doctag",
+        3: "title.class",
+        4: "punctuation",
+        5: "title.function"
+      },
       end: /\)|(?=\*\/)/,
       contains: DOC_REFERENCE_PARAMS,
       relevance: 0
@@ -704,9 +754,15 @@ function apex_default(hljs) {
         /@(?:see|link)/,
         /[ \t]+/,
         `(?:${DOTTED_IDENT})?`,
-        `#${IDENT}(?:\\[\\d+\\])?`
+        /#/,
+        `${IDENT}(?:\\[\\d+\\])?`
       ],
-      scope: { 1: "doctag", 3: "title.class", 4: "title.function" },
+      scope: {
+        1: "doctag",
+        3: "title.class",
+        4: "punctuation",
+        5: "title.function"
+      },
       relevance: 0
     },
     {
@@ -1079,6 +1135,11 @@ function apex_default(hljs) {
       relevance: 0
     }
   ];
+  const LONE_NAME = {
+    scope: "variable",
+    match: `(?!${words(TYPES)}|${FOREIGN_TYPES}|${FOREIGN_IMPORTS})${NAME}\\b(?!\\s*[.(])`,
+    relevance: 0
+  };
   const SALESFORCE_ID = [
     {
       // `Id accountId`
@@ -1088,7 +1149,7 @@ function apex_default(hljs) {
     },
     {
       scope: "type",
-      match: /(?<!\.)\bId\b(?!\s*=(?!=))/,
+      match: /(?<!\.)\bId\b/,
       relevance: 0
     }
   ];
@@ -1096,7 +1157,7 @@ function apex_default(hljs) {
     /["`#\\$]/,
     /<\/|<!--/,
     /->|::|:=/,
-    /^\s*(?:import|include|namespace|package|require|using)\s/,
+    `^\\s*${FOREIGN_IMPORTS}\\s`,
     `${FOREIGN_TYPES}\\s+[a-z_]`,
     /@Override\b/,
     /<>\(/,
@@ -1135,6 +1196,7 @@ function apex_default(hljs) {
     ...METHOD_CALL,
     ...MEMBERS,
     SALESFORCE_ID[1],
+    LONE_NAME,
     OPERATORS,
     PARENS,
     BRACKETS,
@@ -1157,8 +1219,9 @@ function apex_default(hljs) {
     hljs.COMMENT(/\/\//, /$|(?=\*\/)/, { contains: [SPACES], relevance: 0 }),
     ...APEX_PARTS.map(
       (mode) => (
-        // A member keeps the color of the comment, the same as other names.
-        MEMBERS.includes(mode) ? { ...mode, scope: void 0 } : mode
+        // Members and lone names keep the color of the comment, because the text
+        // after `@example` can have normal words.
+        mode === LONE_NAME || MEMBERS.includes(mode) ? { ...mode, scope: void 0 } : mode
       )
     ),
     DOC_BLOCK

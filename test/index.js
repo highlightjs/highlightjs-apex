@@ -240,6 +240,30 @@ describe('Colors of the theme monokai-apex.css', () => {
     ],
 
     // Other code
+    'a new inner class': [
+      'x = new Outer.Inner(a);',
+      { new: 'pink', Outer: 'green', Inner: 'green', a: 'white' }
+    ],
+    'an Id field': [
+      'new Account(Id = x);',
+      { Account: 'cyan italic', Id: 'cyan italic', x: 'white' }
+    ],
+    'a variable with the name id': [
+      'Id id;',
+      { Id: 'cyan italic', id: 'white' }
+    ],
+    'a type in a namespace, in a map': [
+      'Map<Id, Schema.RecordTypeInfo> infos;',
+      { Schema: 'cyan italic', RecordTypeInfo: 'cyan italic' }
+    ],
+    'a bind variable in SOQL': [
+      '[SELECT Name FROM Account WHERE Id = :acct.OwnerId]',
+      { acct: 'cyan italic', OwnerId: 'cyan italic' }
+    ],
+    'a method reference in a comment': [
+      '/** @see Outer#run */',
+      { Outer: 'green', '#': 'white', run: 'green' }
+    ],
     'extends and implements': [
       'class A extends Base implements Queueable {',
       {
@@ -287,7 +311,7 @@ describe('Colors of the theme monokai-apex.css', () => {
         Account: 'cyan italic',
         '=': 'pink',
         ':': 'pink',
-        acct: 'white',
+        acct: 'cyan italic',
         ORDER: 'cyan italic'
       }
     ],
