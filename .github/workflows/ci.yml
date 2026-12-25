@@ -1,5 +1,6 @@
-# Build and test checks. Runs on a push to main and on a pull request. The Prettier
-# check is in format.yml.
+# Build and test checks. Runs on a push to main, on a pull request, and by hand.
+# This workflow does not run the Prettier check. To run it, type
+# `npm run prettier:verify`.
 name: CI
 
 on:
