@@ -552,14 +552,25 @@ export default function (hljs) {
       relevance: 10
     },
     {
-      // `System.debug(`, `Database.insert(`
+      // `Database.insert(`, `Test.startTest(`
       match: [
-        regex.concat(NOT_AFTER_DOT, BUILT_IN_NAMES),
+        regex.concat(NOT_AFTER_DOT, words(SYSTEM_CLASSES, SYSTEM_ENUMS)),
         /\./,
         IDENT,
         PARENS_AHEAD
       ],
       scope: { 1: 'built_in', 2: 'punctuation', 3: 'title.function.invoke' },
+      relevance: 3
+    },
+    {
+      // `System.debug(`, `System.assert(`. A method of a namespace is a keyword.
+      match: [
+        regex.concat(NOT_AFTER_DOT, words(NAMESPACE_LIST)),
+        /\./,
+        IDENT,
+        PARENS_AHEAD
+      ],
+      scope: { 1: 'built_in', 2: 'punctuation', 3: 'keyword' },
       relevance: 3
     },
     {
@@ -705,7 +716,7 @@ export default function (hljs) {
       match: [
         /\bnew/,
         SPACE,
-        regex.concat(BUILT_IN_NAMES, /(?=\.)/),
+        regex.concat(words(SYSTEM_CLASSES, SYSTEM_ENUMS), /(?=\.)/),
         /\./,
         regex.concat(IDENT, PARENS_AHEAD)
       ],
@@ -715,6 +726,17 @@ export default function (hljs) {
         4: 'punctuation',
         5: 'title.function.invoke'
       }
+    },
+    {
+      // `new System.HttpRequest()`
+      match: [
+        /\bnew/,
+        SPACE,
+        regex.concat(words(NAMESPACE_LIST), /(?=\.)/),
+        /\./,
+        regex.concat(IDENT, PARENS_AHEAD)
+      ],
+      scope: { 1: 'keyword', 3: 'built_in', 4: 'punctuation', 5: 'keyword' }
     },
     {
       // `new Outer.Inner()`

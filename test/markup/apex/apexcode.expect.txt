@@ -17,7 +17,7 @@
     a<span class="hljs-punctuation">.</span><span class="hljs-property">Custom__c</span> <span class="hljs-operator">=</span> <span class="hljs-string">&#x27;stringvalue&#x27;</span><span class="hljs-punctuation">;</span>
     <span class="hljs-keyword">insert</span> <span class="hljs-variable">a</span><span class="hljs-punctuation">;</span>
     <span class="hljs-type">Boolean</span> <span class="hljs-variable">ai</span> <span class="hljs-operator">=</span> <span class="hljs-punctuation">(</span><span class="hljs-type">Boolean</span><span class="hljs-punctuation">)</span> <span class="hljs-literal">false</span><span class="hljs-punctuation">;</span>
-    <span class="hljs-built_in">System</span><span class="hljs-punctuation">.</span><span class="hljs-title function_ invoke__">debug</span><span class="hljs-punctuation">(</span><span class="hljs-string">&#x27;Should not be called&#x27;</span><span class="hljs-punctuation">)</span><span class="hljs-punctuation">;</span>
+    <span class="hljs-built_in">System</span><span class="hljs-punctuation">.</span><span class="hljs-keyword">debug</span><span class="hljs-punctuation">(</span><span class="hljs-string">&#x27;Should not be called&#x27;</span><span class="hljs-punctuation">)</span><span class="hljs-punctuation">;</span>
     <span class="hljs-keyword">if</span> <span class="hljs-punctuation">(</span><span class="hljs-number">1</span> <span class="hljs-operator">&gt;</span> <span class="hljs-number">5</span> <span class="hljs-operator">&amp;&amp;</span> <span class="hljs-operator">!</span><span class="hljs-built_in">Test</span><span class="hljs-punctuation">.</span><span class="hljs-title function_ invoke__">isRunningTest</span><span class="hljs-punctuation">(</span><span class="hljs-punctuation">)</span><span class="hljs-punctuation">)</span> <span class="hljs-punctuation">{</span> <span class="hljs-comment">// wtf!?</span>
       <span class="hljs-built_in">Database</span><span class="hljs-punctuation">.</span><span class="hljs-title function_ invoke__">insert</span><span class="hljs-punctuation">(</span><span class="hljs-variable">myAccounts</span><span class="hljs-punctuation">,</span> <span class="hljs-literal">false</span><span class="hljs-punctuation">)</span><span class="hljs-punctuation">;</span>
     <span class="hljs-punctuation">}</span>
@@ -35,7 +35,7 @@
 
 <span class="hljs-meta">@isTest</span>
 <span class="hljs-keyword">private</span> <span class="hljs-keyword">static</span> <span class="hljs-type">void</span> <span class="hljs-title function_">testme</span><span class="hljs-params"><span class="hljs-punctuation">(</span><span class="hljs-punctuation">)</span></span><span class="hljs-punctuation">{</span>
-  <span class="hljs-built_in">System</span><span class="hljs-punctuation">.</span><span class="hljs-title function_ invoke__">assert</span><span class="hljs-punctuation">(</span><span class="hljs-literal">true</span><span class="hljs-punctuation">)</span><span class="hljs-punctuation">;</span>
+  <span class="hljs-built_in">System</span><span class="hljs-punctuation">.</span><span class="hljs-keyword">assert</span><span class="hljs-punctuation">(</span><span class="hljs-literal">true</span><span class="hljs-punctuation">)</span><span class="hljs-punctuation">;</span>
 <span class="hljs-punctuation">}</span>
 
 <span class="hljs-meta">@testVisible</span>
@@ -46,6 +46,6 @@
 <span class="hljs-punctuation">}</span>
 
 <span class="hljs-keyword">trigger</span> <span class="hljs-title class_">CTrig</span> <span class="hljs-operator">on</span> <span class="hljs-type">Custom__c</span> <span class="hljs-punctuation">(</span><span class="hljs-keyword">before insert</span><span class="hljs-punctuation">)</span><span class="hljs-punctuation">{</span>
-  <span class="hljs-built_in">System</span><span class="hljs-punctuation">.</span><span class="hljs-title function_ invoke__">debug</span><span class="hljs-punctuation">(</span><span class="hljs-string">&#x27;inserting a record&#x27;</span><span class="hljs-punctuation">)</span><span class="hljs-punctuation">;</span>
+  <span class="hljs-built_in">System</span><span class="hljs-punctuation">.</span><span class="hljs-keyword">debug</span><span class="hljs-punctuation">(</span><span class="hljs-string">&#x27;inserting a record&#x27;</span><span class="hljs-punctuation">)</span><span class="hljs-punctuation">;</span>
   <span class="hljs-keyword">upsert</span> <span class="hljs-variable">myRecord__c</span><span class="hljs-punctuation">;</span>
 <span class="hljs-punctuation">}</span>

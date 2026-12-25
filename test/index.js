@@ -279,7 +279,15 @@ describe('Colors of the theme monokai-apex.css', () => {
     ],
     'a call to a system method': [
       'System.debug(value);',
-      { System: 'cyan italic', debug: 'green', value: 'white' }
+      { System: 'cyan italic', debug: 'pink', value: 'white' }
+    ],
+    'a call to a method of a system class': [
+      'Database.insert(accounts);',
+      { Database: 'cyan italic', insert: 'green', accounts: 'white' }
+    ],
+    'a new class of a namespace': [
+      'new System.HttpRequest();',
+      { new: 'pink', System: 'cyan italic', HttpRequest: 'pink' }
     ],
     'a call with no object': [
       'doWork(a, b);',
