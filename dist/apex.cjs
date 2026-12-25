@@ -733,6 +733,7 @@ function apex_default(hljs) {
     relevance: 0
   };
   const DOC_CODE = {
+    scope: "code",
     begin: /(?=[^}])/,
     endsWithParent: true,
     excludeEnd: true,
@@ -1220,14 +1221,6 @@ function apex_default(hljs) {
     SEMICOLON,
     DOT
   ];
-  const DOC_ARGUMENT = {
-    ...LONE_NAME,
-    match: regex.concat(
-      /(?<=\w\((?:(?:[^()\n]|\([^()\n]*\)){0,200},)?[ \t]*)/,
-      LONE_NAME.match,
-      /(?=[ \t]*[,)])/
-    )
-  };
   const DOC_BLOCK = {
     begin: /\{/,
     beginScope: "punctuation",
@@ -1249,9 +1242,7 @@ function apex_default(hljs) {
     // `<br>` tags for ApexDox
     { scope: "comment", match: /<br\s*\/?>/, relevance: 0 },
     hljs.COMMENT(/\/\//, /$|(?=\*\/)/, { contains: [SPACES], relevance: 0 }),
-    ...APEX_PARTS.map(
-      (mode) => mode === LONE_NAME ? DOC_ARGUMENT : MEMBERS.includes(mode) ? { ...mode, scope: void 0 } : mode
-    ),
+    ...APEX_PARTS,
     DOC_BLOCK
   ];
   DOC_BLOCK.contains = DOC_CODE.contains;

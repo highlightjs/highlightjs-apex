@@ -328,13 +328,23 @@ describe('Colors of the theme monokai-apex.css', () => {
       {
         '@code': 'cyan',
         Account: 'cyan italic',
-        a: 'orange italic',
+        a: 'white',
         ';': 'white'
       }
     ],
-    'an argument in the code of a comment': [
-      '/**\n * @example\n * LOGGER.log(caught, other);\n * Some normal words here\n */',
-      { caught: 'orange italic', other: 'orange italic', words: 'gray' }
+    'variables in the code of a comment': [
+      '/**\n * @param total The total\n * @example\n * LOGGER.log(caught);\n * this.name = acct.Name;\n * @since now\n */',
+      {
+        total: 'orange italic',
+        The: 'gray',
+        LOGGER: 'white',
+        log: 'green',
+        caught: 'white',
+        this: 'pink',
+        name: 'white',
+        acct: 'white',
+        now: 'gray'
+      }
     ],
     'tags in the code of a comment': [
       '/**\n * @example\n * run();\n * {@link Foo} {@hidden Bar} {@madeup}\n * @custom\n */',

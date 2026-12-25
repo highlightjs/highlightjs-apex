@@ -130,9 +130,8 @@ Monokai color scheme by Wimer Hazenberg 2006 https://monokai.nl/
 }
 .hljs-comment .hljs-code {
 	color: var(--hljs-color-white);
-	font-family: monospace, monospace;
 }
-.hljs-comment .hljs-variable {
+.hljs-comment > .hljs-variable {
 	color: var(--hljs-color-orange);
 	font-style: italic;
 }

@@ -820,9 +820,9 @@ export default function (hljs) {
   };
 
   // `{@code ...}` and `@example` get their contents below, after APEX_PARTS.
-  // It has no scope of its own. The theme monokai-apex.css sets a font family for
-  // `code` in a comment, and on some pages that also changes the font size.
+  // The scope lets a theme show this code in the same colors as other Apex.
   const DOC_CODE = {
+    scope: 'code',
     begin: /(?=[^}])/,
     endsWithParent: true,
     excludeEnd: true,
@@ -1377,18 +1377,6 @@ export default function (hljs) {
     DOT
   ];
 
-  // `caught` in `LOGGER.log(caught)`, in the code of a comment. Other names keep
-  // the color of the comment, because the text after `@example` can have normal
-  // words. The limit keeps the time short for a very long line.
-  const DOC_ARGUMENT = {
-    ...LONE_NAME,
-    match: regex.concat(
-      /(?<=\w\((?:(?:[^()\n]|\([^()\n]*\)){0,200},)?[ \t]*)/,
-      LONE_NAME.match,
-      /(?=[ \t]*[,)])/
-    )
-  };
-
   // Code in a comment. A `}` ends `{@code`, so match the `{` and `}` in pairs.
   const DOC_BLOCK = {
     begin: /\{/,
@@ -1411,11 +1399,7 @@ export default function (hljs) {
     // `<br>` tags for ApexDox
     { scope: 'comment', match: /<br\s*\/?>/, relevance: 0 },
     hljs.COMMENT(/\/\//, /$|(?=\*\/)/, { contains: [SPACES], relevance: 0 }),
-    ...APEX_PARTS.map((mode) =>
-      mode === LONE_NAME ? DOC_ARGUMENT
-      : MEMBERS.includes(mode) ? { ...mode, scope: undefined }
-      : mode
-    ),
+    ...APEX_PARTS,
     DOC_BLOCK
   ];
   DOC_BLOCK.contains = DOC_CODE.contains;

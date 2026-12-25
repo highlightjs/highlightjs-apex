@@ -16,16 +16,16 @@
  * <span class="hljs-doctag">@see</span> <span class="hljs-string">&quot;Apex Developer Guide&quot;</span>
  * <span class="hljs-doctag">@deprecated</span> Use {<span class="hljs-doctag">@link</span> <span class="hljs-title function_">#newMethod</span>} or {<span class="hljs-doctag">@link</span> <span class="hljs-title class_">AccountManager</span><span class="hljs-title function_">#newMethod</span>(<span class="hljs-type">Id</span>)}.
  * The text {<span class="hljs-doctag">@literal</span> &lt;script&gt;&#x27;} is not code.
- * {<span class="hljs-doctag">@code</span>
-<span class="hljs-comment"> *</span> <span class="hljs-keyword">if</span> <span class="hljs-punctuation">(</span>a<span class="hljs-punctuation">)</span> <span class="hljs-punctuation">{</span> <span class="hljs-keyword">insert</span> <span class="hljs-keyword">new</span> <span class="hljs-type">Account</span><span class="hljs-punctuation">(</span><span class="hljs-variable">Name</span> <span class="hljs-operator">=</span> <span class="hljs-string">&#x27;Acme&#x27;</span><span class="hljs-punctuation">)</span><span class="hljs-punctuation">;</span> <span class="hljs-punctuation">}</span> <span class="hljs-comment">// comment</span>
+ * {<span class="hljs-doctag">@code</span><span class="hljs-code">
+<span class="hljs-comment"> *</span> <span class="hljs-keyword">if</span> <span class="hljs-punctuation">(</span><span class="hljs-variable">a</span><span class="hljs-punctuation">)</span> <span class="hljs-punctuation">{</span> <span class="hljs-keyword">insert</span> <span class="hljs-keyword">new</span> <span class="hljs-type">Account</span><span class="hljs-punctuation">(</span><span class="hljs-variable">Name</span> <span class="hljs-operator">=</span> <span class="hljs-string">&#x27;Acme&#x27;</span><span class="hljs-punctuation">)</span><span class="hljs-punctuation">;</span> <span class="hljs-punctuation">}</span> <span class="hljs-comment">// comment</span>
 <span class="hljs-comment"> *</span> <span class="hljs-comment">&lt;br&gt;</span>
-<span class="hljs-comment"> *</span> }
- * <span class="hljs-doctag">@example</span>
+<span class="hljs-comment"> *</span> </span>}
+ * <span class="hljs-doctag">@example</span><span class="hljs-code">
 <span class="hljs-comment"> *</span> <span class="hljs-meta">@IsTest</span>
 <span class="hljs-comment"> *</span> <span class="hljs-keyword">private</span> <span class="hljs-keyword">static</span> <span class="hljs-type">void</span> <span class="hljs-title function_">test</span><span class="hljs-params"><span class="hljs-punctuation">(</span><span class="hljs-punctuation">)</span></span> <span class="hljs-punctuation">{</span>
 <span class="hljs-comment"> *</span>   <span class="hljs-type">Integer</span> <span class="hljs-variable">total</span> <span class="hljs-operator">=</span> <span class="hljs-number">2</span> <span class="hljs-operator">*</span> <span class="hljs-number">3</span><span class="hljs-punctuation">;</span>
 <span class="hljs-comment"> *</span> <span class="hljs-punctuation">}</span>
- * <span class="hljs-doctag">@return</span> <span class="hljs-string">`Integer`</span> The total
+</span> * <span class="hljs-doctag">@return</span> <span class="hljs-string">`Integer`</span> The total
  */</span>
-<span class="hljs-comment">/* not closed {<span class="hljs-doctag">@code</span> <span class="hljs-type">String</span> <span class="hljs-variable">s</span><span class="hljs-punctuation">;</span> */</span>
+<span class="hljs-comment">/* not closed {<span class="hljs-doctag">@code</span><span class="hljs-code"> <span class="hljs-type">String</span> <span class="hljs-variable">s</span><span class="hljs-punctuation">;</span> </span>*/</span>
 <span class="hljs-type">Integer</span> <span class="hljs-variable">total</span><span class="hljs-punctuation">;</span> <span class="hljs-comment">// <span class="hljs-doctag">TODO:</span> a line comment</span>

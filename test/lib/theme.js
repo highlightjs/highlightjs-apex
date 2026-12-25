@@ -1,8 +1,8 @@
 // Calculates the color that a theme gives to each character of highlighted code.
 //
 // This is a small part of what a browser does. It reads the class selectors of
-// a Highlight.js theme (`.hljs-a`, `.hljs-a.b_`, and `.hljs-a .hljs-c`), the
-// `color` and `font-style` properties, and `var(--name)` values.
+// a Highlight.js theme (`.hljs-a`, `.hljs-a.b_`, `.hljs-a .hljs-c`, and
+// `.hljs-a > .hljs-c`), the `color` and `font-style` properties, and `var(--name)` values.
 
 const ENTITIES = new Map([
   ['&amp;', '&'],
@@ -35,11 +35,17 @@ export function parseTheme(css) {
       }
     }
     for (const selector of selectors.split(',')) {
-      const parts = selector.trim().split(/\s+/);
-      if (!parts.every((part) => /^(?:\.[\w-]+)+$/.test(part))) continue;
-      const compounds = parts.map((part) => part.split('.').filter(Boolean));
+      const parts = selector.trim().split(/(?:\s*(>)\s*|\s+)/);
+      // `split` puts `>` or `undefined` between the parts.
+      const compounds = parts
+        .filter((_, i) => i % 2 === 0)
+        .map((part) => (/^(?:\.[\w-]+)+$/.test(part) ? part : ''))
+        .map((part) => part.split('.').filter(Boolean));
+      if (!compounds.every((names) => names.length)) continue;
       rules.push({
         compounds,
+        // `child[i]` is true if a `>` comes after compound `i`.
+        child: parts.filter((_, i) => i % 2 === 1).map(Boolean),
         specificity: compounds.flat().length,
         order: rules.length,
         style
@@ -51,20 +57,22 @@ export function parseTheme(css) {
 
 const has = (classes, names) => names.every((name) => classes.includes(name));
 
-function matches(compounds, stack) {
-  if (!has(stack.at(-1), compounds.at(-1))) return false;
-  let depth = stack.length - 2;
-  for (let i = compounds.length - 2; i >= 0; i--) {
-    while (depth >= 0 && !has(stack[depth], compounds[i])) depth--;
-    if (depth-- < 0) return false;
-  }
-  return true;
+function matches({ compounds, child }, stack) {
+  if (!compounds.length) return true;
+  if (!stack.length || !has(stack.at(-1), compounds.at(-1))) return false;
+  const rest = { compounds: compounds.slice(0, -1), child: child.slice(0, -1) };
+  const parents = stack.slice(0, -1);
+  if (child.at(-1)) return matches(rest, parents);
+  return (
+    !rest.compounds.length ||
+    parents.some((_, i) => matches(rest, parents.slice(0, i + 1)))
+  );
 }
 
 function resolve(theme, stack, inherited) {
   const style = { ...inherited };
   theme.rules
-    .filter(({ compounds }) => matches(compounds, stack))
+    .filter((rule) => matches(rule, stack))
     .sort((a, b) => a.specificity - b.specificity || a.order - b.order)
     .forEach((rule) => Object.assign(style, rule.style));
   const variable = /^var\((--[\w-]+)\)$/.exec(style.color ?? '');
