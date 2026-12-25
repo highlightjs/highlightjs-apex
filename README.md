@@ -104,7 +104,7 @@ import hljs from 'highlight.js';
 import hljsApex from 'highlightjs-apex';
 
 hljs.registerLanguage('apex', hljsApex);
-const html = hljs.highlight(code, { language: 'apex' }).value;
+hljs.highlightAll();
 ```
 
 With CommonJS:
@@ -114,7 +114,7 @@ const hljs = require('highlight.js');
 const hljsApex = require('highlightjs-apex');
 
 hljs.registerLanguage('apex', hljsApex);
-const html = hljs.highlight(code, { language: 'apex' }).value;
+hljs.highlightAll();
 ```
 
 ### Styles
