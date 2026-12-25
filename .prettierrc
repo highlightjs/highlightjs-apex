@@ -39,6 +39,10 @@
 			"options": { "parser": "babel", "useTabs": false, "printWidth": 80 }
 		},
 		{
+			"files": "**/*.json",
+			"options": { "parser": "json", "useTabs": false, "printWidth": 80 }
+		},
+		{
 			"files": "doc*/**/*.html",
 			"options": {
 				"parser": "html",

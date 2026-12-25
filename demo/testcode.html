@@ -78,7 +78,7 @@
      * @since 2022
      * @example 
      * for (Dashboard d : dashboards) {
-     *     List<BotField> fields = new List<BotField>();
+     *     List&lt;BotField&gt; fields = new List&lt;BotField&gt;();
      *     fields.add(new BotField('Name', d.Title, '/lightning/r/Dashboard/' + d.Id + '/view'));
      *     fields.add(new BotField('Folder', d.FolderName));
      *     records.add(new BotRecord(fields));
@@ -417,8 +417,8 @@
 
   public with sharing class GetFirstFromCollection {
     @InvocableMethod
-    public static List <Results> execute (List<Requests> requestList) {
-      List<SObject> inputCollection = requestList[0].inputCollection;
+    public static List &lt;Results&gt; execute (List&lt;Requests&gt; requestList) {
+      List&lt;SObject&gt; inputCollection = requestList[0].inputCollection;
       SObject outputMember = inputCollection[0];
   
       //Create a Results object to hold the return values
@@ -429,14 +429,14 @@
   
       //Wrap the Results object in a List container 
       //(an extra step added to allow this interface to also support bulkification)
-      List<Results> responseWrapper= new List<Results>();
+      List&lt;Results&gt; responseWrapper= new List&lt;Results&gt;();
       responseWrapper.add(response);
       return responseWrapper;    
     }
   
   public class Requests {
     @InvocableVariable(label='Records for Input' description='yourDescription' required=true)
-    public List<SObject> inputCollection;
+    public List&lt;SObject&gt; inputCollection;
     }
   
   public class Results {

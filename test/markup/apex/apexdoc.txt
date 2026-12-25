@@ -1,0 +1,31 @@
+/**
+ * Doesn't start a string, but 'quoted text', "quoted text", and `code` are strings.
+ * @author [Jane Smith](https://github.com/example) jane@example.com
+ * @version 0.3.0-beta4
+ * @since 2026-12-25
+ * @group-content docs/group.html
+ * @param accountId The Id of the account
+ * @throws AccountManager.AccountException if there is no account
+ * @see AccountManager
+ * @see AccountManager.Inner.method[3]
+ * @see AccountManager#createAccount(String name,
+ * List<String> notes)
+ * @see AccountManager#createAccount(String, Integer)
+ * @see https://developer.salesforce.com
+ * @see newMethod()
+ * @see "Apex Developer Guide"
+ * @deprecated Use {@link #newMethod} or {@link AccountManager#newMethod(Id)}.
+ * The text {@literal <script>'} is not code.
+ * {@code
+ * if (a) { insert new Account(Name = 'Acme'); } // comment
+ * <br>
+ * }
+ * @example
+ * @IsTest
+ * private static void test() {
+ *   Integer total = 2 * 3;
+ * }
+ * @return `Integer` The total
+ */
+/* not closed {@code String s; */
+Integer total; // TODO: a line comment

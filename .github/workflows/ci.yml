@@ -1,0 +1,91 @@
+# Build and test checks. Runs on a push to main, on a pull request, and by hand.
+# This workflow does not run the Prettier check. To run it, type
+# `npm run prettier:verify`.
+name: CI
+
+on:
+  workflow_dispatch:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  push:
+    branches:
+      - main
+
+# The token is read-only.
+permissions:
+  contents: read
+
+# A newer push to the same pull request cancels the run in progress. A push to main
+# gets a group of its own, keyed on the commit.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    # The release pull request changes only the version and the changelog.
+    if: ${{ !startsWith(github.head_ref, 'release-please--') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: 'Checkout source code'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: 'Set up Node.js'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+
+      - name: 'Install npm dependencies'
+        run: npm ci
+
+      # `npm test` builds dist/ first, then runs the markup and detection tests
+      # against the source file and every built file.
+      - name: 'Build and test'
+        run: npm test
+
+      # The files in dist/ are committed, so that a web page can load them from the
+      # repository. They must match the source. -I ignores the line that names the
+      # Highlight.js version.
+      - name: 'Check that dist/ matches the source'
+        run: git diff --exit-code -I'compiled for Highlight\.js [0-9.]* \*/$' -- dist/
+
+  # The minified files in dist/ come from the Highlight.js CDN build, as in the
+  # highlightjs/highlightjs-grammar-template repository. This job puts this
+  # repository in the extra/ folder of a Highlight.js checkout, runs that build,
+  # and fails if the committed files differ from what it makes. -I ignores the line
+  # that names the Highlight.js version.
+  #
+  # This builds with the newest Highlight.js commit. If Highlight.js changes how it
+  # minifies files, this job fails although the grammar works. Then run
+  # `npm run build:cdn` and commit dist/.
+  extra-build:
+    if: ${{ !startsWith(github.head_ref, 'release-please--') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: 'Check out Highlight.js'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: highlightjs/highlight.js
+
+      - name: 'Check out this repository into extra/'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: extra/highlightjs-apex
+
+      - name: 'Set up Node.js'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: extra/highlightjs-apex/.node-version
+          cache: npm
+
+      - name: 'Install the Highlight.js dependencies'
+        run: npm ci
+
+      - name: 'Run the Highlight.js CDN build'
+        run: node tools/build.js -t cdn
+
+      - name: 'Check that the minified files match the CDN build'
+        run: git -C extra/highlightjs-apex diff --exit-code -I'compiled for Highlight\.js [0-9.]* \*/$' -- dist/apex.min.js dist/apex.es.min.js

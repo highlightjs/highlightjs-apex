@@ -1,0 +1,6 @@
+<span class="hljs-meta">@IsTest</span>
+<span class="hljs-meta">@future<span class="hljs-punctuation">(</span><span class="hljs-keyword">callout</span><span class="hljs-operator">=</span><span class="hljs-literal">true</span><span class="hljs-punctuation">)</span></span>
+<span class="hljs-meta">@AuraEnabled<span class="hljs-punctuation">(</span><span class="hljs-keyword">cacheable</span><span class="hljs-operator">=</span><span class="hljs-literal">true</span> <span class="hljs-keyword">scope</span><span class="hljs-operator">=</span><span class="hljs-string">&#x27;global&#x27;</span><span class="hljs-punctuation">)</span></span>
+<span class="hljs-meta">@InvocableMethod
+<span class="hljs-punctuation">(</span><span class="hljs-keyword">label</span><span class="hljs-operator">=</span><span class="hljs-string">&#x27;Create a plan&#x27;</span> <span class="hljs-keyword">category</span><span class="hljs-operator">=</span><span class="hljs-number">77</span><span class="hljs-punctuation">)</span></span>
+<span class="hljs-meta">@SuppressWarnings<span class="hljs-punctuation">(</span><span class="hljs-string">&#x27;PMD.AvoidGlobalModifier, PMD.ExcessiveParameterList&#x27;</span><span class="hljs-punctuation">)</span></span>
