@@ -1153,7 +1153,7 @@ function apex_default(hljs) {
   ];
   const LONE_NAME = {
     scope: "variable",
-    match: `(?!${words(TYPES)}|${FOREIGN_TYPES}|${FOREIGN_IMPORTS})${NAME}\\b(?!\\s*[.(])`,
+    match: `(?!${words(TYPES)}|${FOREIGN_TYPES}|${FOREIGN_IMPORTS})${NAME}\\b(?!\\s*\\()`,
     relevance: 0
   };
   const SALESFORCE_ID = [

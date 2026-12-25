@@ -1299,12 +1299,12 @@ export default function (hljs) {
     }
   ];
 
-  // `accountId` in `new Account(Id = accountId)`, and `a` in `doWork(a)`. A name
-  // before a dot can be a class or a variable, so it has no scope. The words of
-  // other languages stay free for ILLEGALS.
+  // `accountId` in `new Account(Id = accountId)`, `a` in `doWork(a)`, and `acct`
+  // in `acct.Name`. A class name before a dot looks the same as a variable, so
+  // it has this scope too. The words of other languages stay free for ILLEGALS.
   const LONE_NAME = {
     scope: 'variable',
-    match: `(?!${words(TYPES)}|${FOREIGN_TYPES}|${FOREIGN_IMPORTS})${NAME}\\b(?!\\s*[.(])`,
+    match: `(?!${words(TYPES)}|${FOREIGN_TYPES}|${FOREIGN_IMPORTS})${NAME}\\b(?!\\s*\\()`,
     relevance: 0
   };
 

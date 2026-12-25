@@ -14,7 +14,7 @@
     
     
     <span class="hljs-type">Account</span> <span class="hljs-variable">a</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-type">Account</span><span class="hljs-punctuation">(</span><span class="hljs-punctuation">)</span><span class="hljs-punctuation">;</span>
-    a<span class="hljs-punctuation">.</span><span class="hljs-property">Custom__c</span> <span class="hljs-operator">=</span> <span class="hljs-string">&#x27;stringvalue&#x27;</span><span class="hljs-punctuation">;</span>
+    <span class="hljs-variable">a</span><span class="hljs-punctuation">.</span><span class="hljs-property">Custom__c</span> <span class="hljs-operator">=</span> <span class="hljs-string">&#x27;stringvalue&#x27;</span><span class="hljs-punctuation">;</span>
     <span class="hljs-keyword">insert</span> <span class="hljs-variable">a</span><span class="hljs-punctuation">;</span>
     <span class="hljs-type">Boolean</span> <span class="hljs-variable">ai</span> <span class="hljs-operator">=</span> <span class="hljs-punctuation">(</span><span class="hljs-type">Boolean</span><span class="hljs-punctuation">)</span> <span class="hljs-literal">false</span><span class="hljs-punctuation">;</span>
     <span class="hljs-built_in">System</span><span class="hljs-punctuation">.</span><span class="hljs-keyword">debug</span><span class="hljs-punctuation">(</span><span class="hljs-string">&#x27;Should not be called&#x27;</span><span class="hljs-punctuation">)</span><span class="hljs-punctuation">;</span>
