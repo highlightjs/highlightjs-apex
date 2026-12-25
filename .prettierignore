@@ -9,5 +9,7 @@ node_modules
 /dist
 
 *.txt
-
+demo/*.cls
+demo/*.css
+*.soql
 *.png
