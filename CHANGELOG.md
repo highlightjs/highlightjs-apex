@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.68.1](https://github.com/highlightjs/highlightjs-apex/compare/v1.68.0...v1.68.1) (2026-12-25)
+
+
+### Bug Fixes
+
+* **grammar:** Highlight HTML and Visualforce in comments as xml ([#150](https://github.com/highlightjs/highlightjs-apex/issues/150)) ([12157aa](https://github.com/highlightjs/highlightjs-apex/commit/12157aae892eabe64ea44857d252ee4e54d02112))
+
 ## [1.68.0](https://github.com/highlightjs/highlightjs-apex/compare/v1.66.0...v1.68.0) (2026-12-25)
 
 
