@@ -1,41 +1,445 @@
-require('should');
-const promisify = require('util').promisify;
-const path = require('path');
-const hljs = require('highlight.js');
-const fs = require('fs');
-const hljsDefineApex = require('../src/languages/apex');
-hljs.registerLanguage('apex', hljsDefineApex);
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { readdir, readFile, writeFile } from 'node:fs/promises';
+import vm from 'node:vm';
+import hljsCore from 'highlight.js/lib/core';
 
-const readdir = promisify(fs.readdir);
-const readFile = promisify(fs.readFile);
+import apexSource from '../src/languages/apex.js';
+import apexEsm from '../dist/apex.es.min.js';
+import { paint, parseTheme } from './lib/theme.js';
 
-describe('Apex syntax highlighting', () => {
-  async function itShouldPerformSyntaxHighlighting() {
-    hljs.registerLanguage('apex', hljsDefineApex);
-    const files = (await readdir(path.join(__dirname, 'markup/apex')))
-      .filter(f => !f.includes('.expect.'));
-    const scenarios = files.map(f => f.replace(/\.txt$/, ''));
-    scenarios.forEach(scenario => {
-      it(`should perform syntax highlighting on ${scenario}`, async () => {
-        const file = `${scenario}.txt`;
-        const filePath = path.join(__dirname, 'markup/apex', file);
-        const expectFilePath = filePath.replace('.txt', '.expect.txt');
-        const code = await readFile(filePath, 'utf-8');
-        const expected = await readFile(expectFilePath, 'utf-8');
-        const result = hljs.highlight('apex', code);
-        const actual = result.value;
-        actual.trim().should.eql(expected.trim(), file);
+// Highlight.js has 1 default instance. `lib/common` registers the common
+// languages with it, and `highlight.js` registers all of them. So read the list
+// of common languages before the full build loads.
+const { default: hljsCommon } = await import('highlight.js/lib/common');
+const COMMON_LANGUAGES = hljsCommon.listLanguages();
+const { default: hljsFull } = await import('highlight.js');
+
+const require = createRequire(import.meta.url);
+const apexCjs = require('../dist/apex.cjs');
+
+const LANGUAGE = 'apex';
+const markupDir = new URL(`./markup/${LANGUAGE}/`, import.meta.url);
+const detectDir = new URL(`./detect/${LANGUAGE}/`, import.meta.url);
+const demoDir = new URL('../demo/', import.meta.url);
+
+const read = (file, folder) => readFile(new URL(file, folder), 'utf8');
+
+/** @param {Function} grammar */
+function instanceWith(grammar) {
+  const hljs = hljsCore.newInstance();
+  // Fail on grammar errors. Without this, Highlight.js shows plain text.
+  hljs.debugMode();
+  hljs.registerLanguage(LANGUAGE, grammar);
+  return hljs;
+}
+
+describe('Package', () => {
+  it('gives the grammar function to require(), with and without .default', () => {
+    const pkg = require('../package.json');
+    const main = require(`../${pkg.main}`);
+    assert.equal(typeof main, 'function');
+    assert.equal(main.default, main);
+  });
+});
+
+/**
+ * Loads dist/apex.min.js the way a browser does: as a classic script that finds
+ * `hljs` in the global scope and registers the grammar with it.
+ */
+async function loadBrowserBuild() {
+  const code = await read('../dist/apex.min.js', import.meta.url);
+  const hljs = hljsCore.newInstance();
+  hljs.debugMode();
+  vm.runInNewContext(code, { hljs });
+  return hljs;
+}
+
+const highlight = (hljs, code) => hljs.highlight(code, { language: LANGUAGE });
+
+const markupFiles = (await readdir(markupDir))
+  .filter((file) => file.endsWith('.txt') && !file.endsWith('.expect.txt'))
+  .sort();
+
+// `npm run test:update` writes the .expect.txt files again. Read the changes in
+// them before you commit them.
+if (process.env.UPDATE_MARKUP) {
+  const hljs = instanceWith(apexSource);
+  for (const file of markupFiles) {
+    const { value } = highlight(hljs, await read(file, markupDir));
+    const expectFile = file.replace(/\.txt$/, '.expect.txt');
+    await writeFile(new URL(expectFile, markupDir), value);
+  }
+}
+
+const builds = {
+  'src/languages/apex.js': async () => instanceWith(apexSource),
+  'dist/apex.es.min.js': async () => instanceWith(apexEsm),
+  'dist/apex.cjs': async () => instanceWith(apexCjs),
+  'dist/apex.min.js': loadBrowserBuild
+};
+
+for (const [buildName, load] of Object.entries(builds)) {
+  describe(`Apex markup (${buildName})`, () => {
+    let hljs;
+
+    before(async () => {
+      hljs = await load();
+    });
+
+    for (const file of markupFiles) {
+      it(`highlights ${file}`, async () => {
+        const code = await read(file, markupDir);
+        const expected = await read(
+          file.replace(/\.txt$/, '.expect.txt'),
+          markupDir
+        );
+        assert.equal(highlight(hljs, code).value.trim(), expected.trim());
       });
-    })
+    }
+  });
+}
+
+describe('Apex language registration', () => {
+  for (const alias of ['apex', 'lightning', 'soql', 'sosl']) {
+    it(`finds the grammar by the name ${alias}`, () => {
+      const hljs = instanceWith(apexSource);
+      assert.equal(hljs.getLanguage(alias)?.name, 'Apex');
+    });
+  }
+});
+
+describe('Colors of the theme monokai-apex.css', () => {
+  const COLORS = {
+    '#f8f8f2': 'white',
+    '#75715e': 'gray',
+    '#f92672': 'pink',
+    '#a6e22e': 'green',
+    '#66d9ef': 'cyan',
+    '#e6db74': 'yellow',
+    '#ae81ff': 'purple',
+    '#fd971f': 'orange'
+  };
+  let theme;
+  let hljs;
+
+  before(async () => {
+    theme = parseTheme(
+      await read('../src/styles/monokai-apex.css', import.meta.url)
+    );
+    hljs = instanceWith(apexSource);
+  });
+
+  /** Gets the color of each word and symbol, such as `['Id', 'cyan italic']`. */
+  function colorsOf(code) {
+    return paint(highlight(hljs, code).value, theme).flatMap(
+      ({ text, color, italic }) =>
+        (text.match(/[@\w]+|[^\s\w]/g) ?? []).map((word) => [
+          word,
+          (COLORS[color] ?? color) + (italic ? ' italic' : '')
+        ])
+    );
   }
 
-  itShouldPerformSyntaxHighlighting();
+  // Each line of the table is: code, then the color of some of its words. A word
+  // that is in the code 2 times uses its first position.
+  const cases = {
+    // The code of assets/ApexHighlighting.png
+    'an annotation': [
+      "@SuppressWarnings('PMD')",
+      { '@SuppressWarnings': 'cyan', '(': 'white', PMD: 'yellow' }
+    ],
+    'a class': [
+      'public without sharing virtual class TriggerHandler {',
+      {
+        public: 'pink',
+        without: 'pink',
+        sharing: 'pink',
+        virtual: 'pink',
+        class: 'pink',
+        TriggerHandler: 'green',
+        '{': 'white'
+      }
+    ],
+    'a collection': [
+      'private static Map<String, LoopCount> loopCountMap;',
+      {
+        static: 'pink',
+        Map: 'cyan italic',
+        '<': 'white',
+        String: 'cyan italic',
+        ',': 'white',
+        LoopCount: 'cyan italic',
+        '>': 'white',
+        loopCountMap: 'white',
+        ';': 'white'
+      }
+    ],
+    'a method': [
+      'public static Integer getLoopCount(String handlerName) {',
+      {
+        Integer: 'cyan italic',
+        getLoopCount: 'green',
+        '(': 'white',
+        String: 'cyan italic',
+        handlerName: 'orange',
+        ')': 'white'
+      }
+    ],
+    'method calls': [
+      'return TriggerHandler.loopCountMap.get(handlerName).getCount();',
+      {
+        return: 'pink',
+        TriggerHandler: 'white',
+        '.': 'white',
+        loopCountMap: 'white',
+        get: 'green',
+        handlerName: 'white',
+        getCount: 'green'
+      }
+    ],
+    'a type in a namespace': [
+      'private void setContext(System.TriggerOperation opType, Boolean testMode) {',
+      {
+        void: 'cyan italic',
+        setContext: 'green',
+        System: 'cyan italic',
+        TriggerOperation: 'pink',
+        opType: 'orange',
+        Boolean: 'cyan italic',
+        testMode: 'orange'
+      }
+    ],
+    'this and a literal': [
+      'this.isTriggerExecuting = false;',
+      {
+        this: 'pink',
+        isTriggerExecuting: 'white',
+        '=': 'pink',
+        false: 'purple'
+      }
+    ],
+    'a condition': [
+      'if (!Trigger.isExecuting && !testMode) {',
+      {
+        if: 'pink',
+        '!': 'pink',
+        Trigger: 'cyan italic',
+        '&': 'pink',
+        testMode: 'white'
+      }
+    ],
+    'a number': ['return 0;', { 0: 'purple' }],
+    'a comment': [
+      '/**\n * Map of `handlerName`\n * @param handlerName The handler\n */',
+      { Map: 'gray', '`': 'yellow', '@param': 'cyan', The: 'gray' }
+    ],
+    'a parameter name in a comment': [
+      '/** @param total The total */',
+      { '@param': 'cyan', total: 'orange italic', The: 'gray' }
+    ],
 
-  // The following test is ignored because the language detected is java.
-  // Since the Apex syntax can be confused with Java, I don't think we should use "highlightAuto" (as it will produce unexpected results)
-  xit('should detect apex language', async () => {
-    var code = await readFile(path.join(__dirname, 'detect/apex', 'apexdetect.txt'), 'utf-8');
-    var actual = hljs.highlightAuto(code).language;
-    actual.should.eql('apex');
+    // Other code
+    'extends and implements': [
+      'class A extends Base implements Queueable {',
+      {
+        extends: 'pink',
+        Base: 'green italic',
+        implements: 'pink',
+        Queueable: 'green italic'
+      }
+    ],
+    'a declaration with no value': [
+      'private Account acct;',
+      { Account: 'cyan italic', acct: 'white' }
+    ],
+    'a call to a system method': [
+      'System.debug(value);',
+      { System: 'cyan italic', debug: 'green', value: 'white' }
+    ],
+    'a call with no object': [
+      'doWork(a, b);',
+      { doWork: 'green', a: 'white', b: 'white' }
+    ],
+    'an enum': [
+      'public enum Season { WINTER }',
+      { enum: 'pink', Season: 'green', WINTER: 'purple' }
+    ],
+    'an enum value': [
+      'LoggingLevel.ERROR',
+      { LoggingLevel: 'cyan italic', ERROR: 'purple' }
+    ],
+    'a class literal': [
+      "Type t = Account.class;\nString s = 'a';",
+      { class: 'pink', String: 'cyan italic', s: 'white', a: 'yellow' }
+    ],
+    'a string with a variable': [
+      "s = 'Hi ${name}\\n';",
+      { Hi: 'yellow', name: 'white', '\\': 'purple' }
+    ],
+    'a query': [
+      '[SELECT Id, Name FROM Account WHERE Name = :acct.Name ORDER BY Name]',
+      {
+        '[': 'white',
+        SELECT: 'orange italic',
+        Id: 'cyan italic',
+        FROM: 'orange italic',
+        Account: 'cyan italic',
+        '=': 'pink',
+        ':': 'pink',
+        acct: 'white',
+        ORDER: 'cyan italic'
+      }
+    ],
+    'code in a comment': [
+      '/** {@code Account a; } */',
+      {
+        '@code': 'cyan',
+        Account: 'cyan italic',
+        a: 'orange italic',
+        ';': 'white'
+      }
+    ]
+  };
+
+  for (const [name, [code, expected]] of Object.entries(cases)) {
+    it(`colors ${name}`, () => {
+      const words = colorsOf(code);
+      const actual = Object.fromEntries(
+        Object.keys(expected).map((word) => [
+          word,
+          words.find(([text]) => text === word)?.[1]
+        ])
+      );
+      assert.deepEqual(actual, expected);
+    });
+  }
+});
+
+describe('Apex text', () => {
+  it('keeps each character of the demo files', async () => {
+    const hljs = instanceWith(apexSource);
+    const theme = parseTheme('');
+    const files = (await readdir(demoDir)).filter((file) =>
+      /\.(?:cls|trigger|soql)$/.test(file)
+    );
+    assert.ok(files.length > 0);
+    for (const file of files) {
+      const code = await read(file, demoDir);
+      const parts = paint(highlight(hljs, code).value, theme);
+      assert.equal(parts.map(({ text }) => text).join(''), code, file);
+    }
   });
+});
+
+// Short samples of languages that look like Apex
+const otherLanguages = {
+  Java: '@RestController\npublic class OrderController extends Base implements Runnable {\n  @Autowired\n  private OrderService orders;\n\n  @Override\n  public List<Order> all() {\n    List<Order> result = new ArrayList<>();\n    for (Order order : orders.findAll()) { result.add(order); }\n    return result;\n  }\n}\n',
+  'C#': 'using System;\nnamespace Shop {\n  public class Order {\n    public string Name { get; set; }\n    public decimal Total { get; private set; }\n    public override string ToString() { return $"{Name}: {Total}"; }\n  }\n}\n',
+  Dart: "class Point {\n  final double x;\n  Point(this.x);\n  double distanceTo(Point other) {\n    var dx = x - other.x;\n    return sqrt(dx * dx);\n  }\n}\nvoid main() { print('hello'); }\n",
+  TypeScript:
+    'export class Orders {\n  private items: Map<string, Item> = new Map<string, Item>();\n  constructor(private readonly http: HttpClient) {}\n  get(id: string): Item | undefined { return this.items.get(id); }\n}\n',
+  SQL: "SELECT id, name FROM account WHERE name LIKE 'A%' ORDER BY name LIMIT 10;\nINSERT INTO account (id, name) VALUES (1, 'x');\nUPDATE account SET name = 'y' WHERE id = 1;\n",
+  Kotlin:
+    'class Greeter(val name: String) {\n  fun greet() { println("Hello, $name") }\n}\n'
+};
+
+describe('Apex detection', () => {
+  // `hljs.newInstance()` has no languages, so these tests use the default
+  // instance, which has every core language registered.
+  before(() => hljsFull.registerLanguage(LANGUAGE, apexSource));
+  after(() => hljsFull.unregisterLanguage(LANGUAGE));
+
+  const languageSets = {
+    'all languages': undefined,
+    'common languages': [...COMMON_LANGUAGES, LANGUAGE]
+  };
+
+  it('detects the samples in test/detect/apex', async () => {
+    for (const file of await readdir(detectDir)) {
+      if (!file.endsWith('.txt')) continue;
+      const code = await read(file, detectDir);
+      for (const [name, languages] of Object.entries(languageSets)) {
+        const { language } = hljsFull.highlightAuto(code, languages);
+        assert.equal(language, LANGUAGE, `${file}, ${name}`);
+      }
+    }
+  });
+
+  for (const file of [
+    'TestExample.cls',
+    'samplecode.cls',
+    'trigger.trigger',
+    'soqlsamples.soql'
+  ]) {
+    it(`detects demo/${file}`, async function () {
+      // Each run tries every language, so allow time for a slow computer.
+      this.timeout(30000);
+      const code = await read(file, demoDir);
+      const { language } = hljsFull.highlightAuto(code);
+      assert.equal(language, LANGUAGE);
+    });
+  }
+
+  for (const [name, code] of Object.entries(otherLanguages)) {
+    it(`does not detect ${name} as Apex`, () => {
+      for (const [set, languages] of Object.entries(languageSets)) {
+        const { language } = hljsFull.highlightAuto(code, languages);
+        assert.notEqual(language, LANGUAGE, set);
+      }
+    });
+  }
+
+  it('does not reject valid Apex', async () => {
+    // Without a space, `if(` was not accepted, so Apex was not detected.
+    const code = await read('statements.txt', markupDir);
+    const result = hljsFull.highlight(code, {
+      language: LANGUAGE,
+      ignoreIllegals: false
+    });
+    assert.equal(result.illegal, false);
+  });
+});
+
+describe('Apex speed', () => {
+  // The time must increase in proportion to the length of the input. If a rule
+  // reads the same text again from each position, the time increases with the
+  // square of the length, and each of these inputs takes many seconds. The
+  // correct time is a few milliseconds, so the limit has a large margin.
+  const LIMIT_MS = 3000;
+  const LENGTH = 50000;
+  const spaces = ' '.repeat(LENGTH);
+  const inputs = {
+    'spaces between words': `Account${spaces}acct;`,
+    'spaces at the start of a line': `${spaces}return;`,
+    'spaces after a dot': `acct.${spaces}Name`,
+    'spaces before a parenthesis': `getAccount${spaces}(1)`,
+    'spaces in a block comment': `/* ${spaces}b */`,
+    'spaces in a line comment': `// ${spaces}b`,
+    'spaces after @param': `/** @param${spaces}b */`,
+    'spaces in a query': `[SELECT Id${spaces}FROM Account]`,
+    'spaces after a minus sign': `a = -${spaces}5`,
+    'less-than signs': 'a<'.repeat(LENGTH / 2),
+    'open parentheses': '('.repeat(1000),
+    'single quotes': "a'".repeat(LENGTH / 2),
+    'one long word': 'a'.repeat(LENGTH),
+    'names and dots': 'a.'.repeat(LENGTH / 2),
+    'words and spaces': 'a '.repeat(LENGTH / 2),
+    'words and new lines': 'a\n'.repeat(LENGTH / 2),
+    'names and commas in a type': `Map<${'a,'.repeat(LENGTH / 2)}`,
+    'asterisks in code in a comment': `/** {@code ${'\n * a'.repeat(LENGTH / 5)} */`,
+    'open brackets in a comment': `/* ${'['.repeat(LENGTH)} */`,
+    digits: '1'.repeat(LENGTH)
+  };
+
+  for (const [name, code] of Object.entries(inputs)) {
+    it(`highlights a long run of ${name}`, function () {
+      this.timeout(120000);
+      const hljs = instanceWith(apexSource);
+      const start = performance.now();
+      highlight(hljs, code);
+      const time = performance.now() - start;
+      assert.ok(time < LIMIT_MS, `${Math.round(time)} ms`);
+    });
+  }
 });

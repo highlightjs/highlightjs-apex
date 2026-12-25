@@ -1,0 +1,16 @@
+List<Account> accounts = [
+	SELECT Id, Owner.Name, toLabel(Status__c), (SELECT Id FROM Contacts)
+	FROM Account
+	WHERE Id IN :Trigger.newMap.keySet() // a comment
+		AND Name LIKE :names[0]
+		AND Type IN :new Set<String>{ a, b }
+		AND CreatedDate = LAST_N_DAYS:30
+		AND CloseDate = N_WEEKS_AGO:3
+		AND LastModifiedDate > 2005-10-08T01:02:03Z
+		AND Is_Active__c = TRUE AND Score__c > -5
+	WITH USER_MODE
+	ORDER BY Name DESC NULLS LAST
+	LIMIT :max
+];
+Integer total = [SELECT COUNT() FROM Account.Contacts GROUP BY ROLLUP(LeadSource) HAVING COUNT(Id) > 1];
+List<List<SObject>> found = [FIND 'Acme*' IN ALL FIELDS RETURNING Account(Id, Name), Contact];

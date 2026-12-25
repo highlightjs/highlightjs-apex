@@ -1,0 +1,23 @@
+for (Integer i = 0; i < 10; i++) { total += scores[i]; }
+for (Account a : accounts) { a.Name = 'x'; }
+if(a < b && c > d) return; else doIt();
+while (i-- > 0) { flags = flags >>> 2 | ~mask; }
+switch on Trigger.operationType {
+	when BEFORE_INSERT, AFTER_UPDATE { run(); }
+	when Account acct { run(acct); }
+	when 1, 'two', null { run(); }
+	when else { }
+}
+try { update as user accounts; } catch (DmlException e) { throw new MyException('a'); } finally { }
+insert new List<Account>{ new Account(Id = x, Name = 'a') };
+insert(records, false);
+merge first second;
+Type accountType = Account.class;
+String after = 'The line after Account.class has its colors.';
+Object value = (Map<String, Object>) JSON.deserializeUntyped(body);
+Boolean isAccount = value instanceof Account || value instanceof Schema.SObjectType;
+Outer.Inner inner = new Outer.Inner();
+record.Date = Date.today();
+settings.get('b')?.put('a', a?.b ?? 1);
+// A type is not at the end of a comment
+for (Account a : accounts) { }

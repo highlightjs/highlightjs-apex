@@ -1,0 +1,8 @@
+String empty = '' + 'it\'s\n' + 'Hi ${name}';
+String block = '''
+	Hello '${name}'
+	and \'''';
+Integer a = -2; Integer b = a-1; Integer c = 8 - 7;
+Double d = -1.5e10; Decimal e = .05; Long f = 100L; Integer g = 0x1F;
+foo(37.785834, -122.406417);
+Boolean h = true; Object i = NULL;
