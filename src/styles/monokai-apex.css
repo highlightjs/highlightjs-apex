@@ -165,10 +165,13 @@ Monokai color scheme by Wimer Hazenberg 2006 https://monokai.nl/
 	color: var(--hljs-color-cyan);
 	font-style: italic;
 }
-.hljs-soql .hljs-params,
-.hljs-soql .hljs-variable {
+.hljs-soql .hljs-params {
 	color: var(--hljs-color-white);
 	font-style: normal;
+}
+.hljs-soql .hljs-variable {
+	color: var(--hljs-color-cyan);
+	font-style: italic;
 }
 .hljs-soql .hljs-keyword {
 	color: var(--hljs-color-orange);
