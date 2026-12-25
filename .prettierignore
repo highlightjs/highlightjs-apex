@@ -10,5 +10,4 @@ node_modules
 
 *.txt
 
-test/index.js
 *.png
