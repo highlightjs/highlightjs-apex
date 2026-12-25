@@ -19,27 +19,28 @@ To execute the tests, open a terminal and type:
 
     $ npm t
 
+The files in `test/markup/apex` hold the samples and the expected HTML. After a change to the grammar, write the expected HTML again, then read each change in it before you commit:
+
+    $ npm run test:update
+
+The color tests in `test/index.js` read `src/styles/monokai-apex.css`. They check that each kind of word gets the correct color in that theme.
+
+## Preview
+
+To see the colors in a browser, type the command below, then open <http://localhost:8080/tools/developer.html>:
+
+    $ npm run preview
+
 ## Build the distribution
 
-To generate the `dist` file, we need to clone the [highlight.js](https://github.com/highlightjs/highlight.js) main repository:
+The files in `dist` are committed, and the CI jobs check that they match the source. After a change to the grammar, build them again and commit them.
 
-    $ git clone https://github.com/highlightjs/highlight.js
-    $ cd highlight.js
+To build `dist/apex.cjs`, type:
 
-Then, install the dependencies:
+    $ npm run build
 
-    $ npm i
+To build the 2 minified files, `dist/apex.min.js` and `dist/apex.es.min.js`, type:
 
-Create an `extra` directory and clone the [highlightjs-apex](https://github.com/highlightjs/highlightjs-apex) repository in it:
+    $ npm run build:cdn
 
-    $ mkdir extra
-    $ cd extra
-    $ git clone https://github.com/highlightjs/highlightjs-apex
-    $ cd ..
-
-Now we are ready to generate the `dist` file.
-Open a terminal and type:
-
-    $ node  --stack-size=65500  ./tools/build.js -t cdn
-
-The generated file will be available in both `build/languages/apex.min.js` and `extra/apex/dist/apex.min.js`.
+The minified files come from the [Highlight.js](https://github.com/highlightjs/highlight.js) CDN build. The first time, the script clones Highlight.js into `node_modules/.cache/highlight.js`, so you do not need to clone it yourself.

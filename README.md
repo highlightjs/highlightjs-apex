@@ -91,20 +91,46 @@ To skip highlighting of a code block completely, use the `nohighlight` class:
 
 ### With Node or another build system
 
-If you're using Node / Webpack / Rollup / Browserify, etc, simply require the language module, then register it with Highlight.js.
+If you're using Node / Webpack / Rollup / Browserify, etc, install Highlight.js and this module, then register the language with Highlight.js.
+
+```bash
+npm install highlight.js highlightjs-apex
+```
+
+With ES modules:
 
 ```javascript
-var hljs = require('highlightjs');
-var hljsApex = require('highlightjs-apex');
+import hljs from 'highlight.js';
+import hljsApex from 'highlightjs-apex';
 
 hljs.registerLanguage('apex', hljsApex);
-hljs.highlightAll();
+const html = hljs.highlight(code, { language: 'apex' }).value;
+```
+
+With CommonJS:
+
+```javascript
+const hljs = require('highlight.js');
+const hljsApex = require('highlightjs-apex');
+
+hljs.registerLanguage('apex', hljsApex);
+const html = hljs.highlight(code, { language: 'apex' }).value;
 ```
 
 ### Styles
 
 There are many styles to choose from at [https://highlightjs.org/demo](https://highlightjs.org/demo). They can be downloaded from [the GitHub repository](https://github.com/highlightjs/highlight.js/tree/main/src/styles) and referenced from unpkg.com (see sample html above).
 A great stylesheet for Apex is in this repo in the [styles folder](https://github.com/highlightjs/highlightjs-apex/tree/main/src/styles).
+
+## Preview
+
+To see how the grammar highlights your code, start a web server in this folder:
+
+```bash
+npm run preview
+```
+
+Then open <http://localhost:8080/tools/developer.html>. The page shows the highlighted code, the scope of each part, and the HTML. You can select a sample file, a theme, and the grammar: the source file, the built file, or the published version. Use the published version to compare the colors before and after a change.
 
 ## License
 
