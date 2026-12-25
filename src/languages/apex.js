@@ -126,7 +126,7 @@ export default function (hljs) {
     'Process',
     'QuickAction',
     'Reports',
-    'RichMessageing',
+    'RichMessaging',
     'Schema', // also a System class
     'Search',
     'Sfc',

@@ -7,3 +7,4 @@ Schema.DescribeSObjectResult result = Account.SObjectType.getDescribe();
 ApexPages.StandardController controller;
 List<Account> records = (List<Account>) Trigger.new;
 Map<Id, Schema.RecordTypeInfo> infos;
+RichMessaging.AuthRequestResponse response;

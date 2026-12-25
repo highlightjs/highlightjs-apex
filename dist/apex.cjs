@@ -129,7 +129,7 @@ function apex_default(hljs) {
     "Process",
     "QuickAction",
     "Reports",
-    "RichMessageing",
+    "RichMessaging",
     "Schema",
     // also a System class
     "Search",
