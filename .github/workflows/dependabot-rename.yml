@@ -1,34 +1,28 @@
+# Puts the package name into the title of a Dependabot pull request, as the scope:
+# `build: bump mocha from 1 to 2` becomes `build(mocha): bump mocha from 1 to 2`.
 name: Dependabot Pull Request Rename
-on: pull_request #_target
+on: pull_request
+
+# Only the title changes, so there is no access to the files of the repository.
 permissions:
   pull-requests: write
-  contents: write
+
 jobs:
   pull-request-title-change:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     if: ${{ github.actor == 'dependabot[bot]' }}
     steps:
-      # Checkout the source code
-      - name: 'Checkout source code'
-        uses: actions/checkout@v7
-
       - name: 'Fetch Dependabot metadata'
         id: dependabot-fetch
-        uses: dependabot/fetch-metadata@v3
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
 
       - name: 'Split title and update'
-        id: split-title
-        if: ${{ ! contains(github.event.pull_request.title, '):' ) && contains(github.event.pull_request.title, ':')  && steps.dependabot-fetch.outcome == 'success' }}
+        if: ${{ ! contains(github.event.pull_request.title, '):' ) && contains(github.event.pull_request.title, ':') }}
+        # Text from the pull request goes into variables, not into the script.
         env:
           TITLE: ${{ github.event.pull_request.title }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR_URL: ${{github.event.pull_request.html_url}}
-        run: |
-          title_pt2="${TITLE##*:}"
-          title_pt1="${TITLE%%:*}"
-          gh pr checkout "$PR_URL" # sets the upstream metadata for `gh pr status`
-          packagename="${{ steps.dependabot-fetch.outputs.dependency-names }}"
-          parensOpen="("
-          parensClose="):"
-          pr_title=$title_pt1$parensOpen$packagename$parensClose$title_pt2
-          gh pr edit "$PR_URL" --title "$pr_title"
+          PACKAGE_NAME: ${{ steps.dependabot-fetch.outputs.dependency-names }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ github.token }}
+        run: gh pr edit "$PR_URL" --title "${TITLE%%:*}($PACKAGE_NAME):${TITLE#*:}"
