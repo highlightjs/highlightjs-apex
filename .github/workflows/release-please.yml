@@ -20,6 +20,8 @@ jobs:
     steps:
       - uses: googleapis/release-please-action@v5
         id: release
+        with:
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN || github.token }}
       # The logic below handles the npm publication:
       - name: Checkout Repository
         # these if statements ensure that a publication only occurs when
