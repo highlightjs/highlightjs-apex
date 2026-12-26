@@ -29,7 +29,6 @@
     "highlight.js"
   ],
   "files": [
-    "assets",
     "dist",
     "src",
     "CHANGELOG.md"
