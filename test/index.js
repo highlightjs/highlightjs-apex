@@ -135,6 +135,15 @@ describe('Colors of the theme monokai-apex.css', () => {
     hljs = instanceWith(apexSource);
   });
 
+  it('has only valid font styles', async () => {
+    const css = await read('../src/styles/monokai-apex.css', import.meta.url);
+    const values = [...css.matchAll(/font-style:\s*([^;]+);/g)];
+    assert.ok(values.length > 0);
+    for (const [declaration, value] of values) {
+      assert.match(value, /^(?:normal|italic)$/, declaration);
+    }
+  });
+
   /** Gets the color of each word and symbol, such as `['Id', 'cyan italic']`. */
   function colorsOf(code) {
     return paint(highlight(hljs, code).value, theme).flatMap(
@@ -552,7 +561,9 @@ describe('Apex speed', () => {
     'asterisks in code in a comment': `/** {@code ${'\n * a'.repeat(LENGTH / 5)} */`,
     'open brackets in a comment': `/* ${'['.repeat(LENGTH)} */`,
     'open brackets and open comments in code in a comment': `/** {@code ${'[/*'.repeat(LENGTH)} */`,
-    digits: '1'.repeat(LENGTH)
+    digits: '1'.repeat(LENGTH),
+    'blank lines': `return;${'\n'.repeat(LENGTH * 2)}return;`,
+    'letters in an annotation': `@Foo(${'a'.repeat(LENGTH)})`
   };
 
   for (const [name, code] of Object.entries(inputs)) {

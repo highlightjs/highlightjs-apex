@@ -95,7 +95,7 @@ Monokai color scheme by Wimer Hazenberg 2006 https://monokai.nl/
 }
 .hljs-strong {
 	color: var(--hljs-color-cyan);
-	font-style: bold;
+	font-weight: bold;
 }
 .hljs-template-tag,
 .hljs-section,
@@ -116,7 +116,6 @@ Monokai color scheme by Wimer Hazenberg 2006 https://monokai.nl/
 .hljs-comment .hljs-doctag,
 .hljs-doctag {
 	color: var(--hljs-color-cyan);
-	font-style: bold;
 }
 .hljs-code {
 	color: var(--hljs-color-orange);
