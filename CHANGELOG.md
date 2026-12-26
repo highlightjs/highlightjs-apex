@@ -1,5 +1,26 @@
 # Changelog
 
+## [1.68.3](https://github.com/highlightjs/highlightjs-apex/compare/v1.68.2...v1.68.3) (2026-12-26)
+
+
+### Bug Fixes
+
+* **grammar:** Correct the scopes in upsert and when statements ([ceaa306](https://github.com/highlightjs/highlightjs-apex/commit/ceaa306fc0dd78f87b71e231426c2ead3d1b86b9))
+* **grammar:** Highlight a SOQL or SOSL query without brackets ([#161](https://github.com/highlightjs/highlightjs-apex/issues/161)) ([ef43313](https://github.com/highlightjs/highlightjs-apex/commit/ef4331329fcef698916d89409d02be651379e0ea))
+* **grammar:** Prevent slow highlighting of blank lines and annotations ([#158](https://github.com/highlightjs/highlightjs-apex/issues/158)) ([ceaa306](https://github.com/highlightjs/highlightjs-apex/commit/ceaa306fc0dd78f87b71e231426c2ead3d1b86b9))
+* **grammar:** Show the object names in SOSL as types ([#162](https://github.com/highlightjs/highlightjs-apex/issues/162)) ([74de39e](https://github.com/highlightjs/highlightjs-apex/commit/74de39eb509e78be66ae552817fc6c3e27dfe465))
+* **monokai-apex:** Show strong text in bold ([ceaa306](https://github.com/highlightjs/highlightjs-apex/commit/ceaa306fc0dd78f87b71e231426c2ead3d1b86b9))
+
+
+### Miscellaneous Chores
+
+* **repository:** Remove unused files and correct the editor settings ([74de39e](https://github.com/highlightjs/highlightjs-apex/commit/74de39eb509e78be66ae552817fc6c3e27dfe465))
+
+
+### Continuous Integration
+
+* **release-please:** Test each release and publish it in a separate job ([#159](https://github.com/highlightjs/highlightjs-apex/issues/159)) ([409d23b](https://github.com/highlightjs/highlightjs-apex/commit/409d23b6838df7bccd909434ec7a02c5838ee805))
+
 ## [1.68.2](https://github.com/highlightjs/highlightjs-apex/compare/v1.68.1...v1.68.2) (2026-12-26)
 
 

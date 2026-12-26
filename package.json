@@ -1,6 +1,6 @@
 {
   "name": "highlightjs-apex",
-  "version": "1.68.2",
+  "version": "1.68.3",
   "description": "Apex Language of Salesforce highlighting plugin for highlight.js",
   "main": "dist/apex.cjs",
   "module": "src/languages/apex.js",
