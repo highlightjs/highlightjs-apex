@@ -1,47 +1,106 @@
+# Release Please keeps a release pull request open against main. The pull request
+# holds the next version and the changelog. When it merges, Release Please tags the
+# version and publishes a GitHub release. Then this workflow tests the released
+# commit and publishes it to npm.
+#
+# If a job fails after the release, use "Re-run failed jobs". Do not run all jobs
+# again: Release Please then finds no new release, so nothing is published.
+#
+# npm trusts this repository and this file name, so there is no npm token. Keep both
+# the same as in the trusted publisher settings on npm:
+# https://docs.npmjs.com/trusted-publishers
 name: release-please
 on:
   push:
     branches:
       - main
-    #paths:
-    #  - 'src/**'
   workflow_dispatch:
 
-permissions:
-  contents: write
-  pull-requests: write
-  id-token: write
-  issues: write
+# No permissions by default. Each job asks for what it needs.
+permissions: {}
+
+# One run at a time, so 2 close pushes do not race on the release branch.
+concurrency:
+  group: release-please
+
 jobs:
   release-please:
-    # Only run for non-Dependabot PRs
-    # if: ${{ github.actor != 'dependabot[bot]' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # For the default token, which is used if the secret does not exist
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      sha: ${{ steps.release.outputs.sha }}
     steps:
-      - uses: googleapis/release-please-action@v5
+      - name: 'Run Release Please'
         id: release
+        uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
         with:
+          # A personal access token, so that the checks of the release pull request
+          # start without approval.
           token: ${{ secrets.RELEASE_PLEASE_TOKEN || github.token }}
-      # The logic below handles the npm publication:
-      - name: Checkout Repository
-        # these if statements ensure that a publication only occurs when
-        # a new release is created:
-        if: ${{ steps.release.outputs.releases_created == 'true' }}
 
-        uses: actions/checkout@v7
-      - name: Setup Node
-        uses: actions/setup-node@v7
-        if: ${{ steps.release.outputs.releases_created == 'true' }}
+  # The dependencies are installed and run here, in a job that cannot publish. The
+  # steps are the same as in ci.yml.
+  verify:
+    needs: release-please
+    if: ${{ needs.release-please.outputs.release_created == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: 'Check out the released commit'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version: 'lts/*'
-          registry-url: 'https://registry.npmjs.org'
-      - name: Install Dependencies
+          ref: ${{ needs.release-please.outputs.sha }}
+          persist-credentials: false
+
+      - name: 'Set up Node.js'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+
+      - name: 'Install npm dependencies'
         run: npm ci
-        if: ${{ steps.release.outputs.releases_created == 'true' }}
-      - name: Publish to npm
-        # Release Please has already incremented versions and published tags, so we just
-        # need to publish all unpublished versions to NPM here
-        if: ${{ steps.release.outputs.releases_created == 'true' }}
-        run: npm publish --provenance
-        #env:
-        #  NODE_AUTH_TOKEN: ${{secrets.NPM_TOKEN}}
+
+      - name: 'Build and test'
+        run: npm test
+
+      # -I ignores the line that names the Highlight.js version.
+      - name: 'Check that dist/ matches the source'
+        run: git diff --exit-code -I'compiled for Highlight\.js [0-9.]* \*/$' -- dist/
+
+  # This job publishes the committed files. It installs no dependencies and runs no
+  # package scripts, so no other code can use the npm identity.
+  publish:
+    needs: [release-please, verify]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write # the short-lived identity for npm
+    steps:
+      - name: 'Check out the released commit'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.release-please.outputs.sha }}
+          persist-credentials: false
+
+      # Trusted publishing needs npm 11.5.1 or later, so use the latest release of
+      # this Node.js version and not the one that the runner has.
+      - name: 'Set up Node.js'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          check-latest: true
+          registry-url: 'https://registry.npmjs.org'
+          package-manager-cache: false
+
+      - name: 'Publish to npm'
+        run: npm publish --ignore-scripts --provenance
