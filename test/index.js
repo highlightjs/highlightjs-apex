@@ -446,6 +446,37 @@ describe('HTML and Visualforce in a comment', () => {
   });
 });
 
+describe('A query without brackets', () => {
+  const html = (code) => highlight(instanceWith(apexSource), code).value;
+  const SOQL = '<span class="hljs-soql">';
+
+  for (const query of [
+    "SELECT Id FROM Account WHERE Name = 'x' ORDER BY Name LIMIT 5",
+    '// a comment\nselect COUNT() from Account where Id IN :ids',
+    "FIND 'x' IN ALL FIELDS RETURNING Account(Id)",
+    'FIND :term IN NAME FIELDS RETURNING Contact'
+  ]) {
+    it(`gets the same scopes as with brackets: ${query}`, () => {
+      const bracket = (char) => `<span class="hljs-punctuation">${char}</span>`;
+      assert.equal(
+        html(query).replace(SOQL, SOQL + bracket('[')),
+        html(`[${query}]`).replace(`${bracket(']')}</span>`, '</span>')
+      );
+    });
+  }
+
+  for (const code of [
+    'find(accounts);',
+    'Find finder = new Find();',
+    'selected = accounts;',
+    'x = 1;\nSELECT Id FROM Account'
+  ]) {
+    it(`does not start with: ${code}`, () => {
+      assert.ok(!html(code).includes(SOQL));
+    });
+  }
+});
+
 describe('Apex text', () => {
   it('keeps each character of the demo files', async () => {
     const hljs = instanceWith(apexSource);
@@ -520,6 +551,11 @@ describe('Apex detection', () => {
       }
     });
   }
+
+  it('detects a query without brackets that has a custom field', () => {
+    const query = 'SELECT Id, Status__c FROM Invoice__c WHERE Active__c = true';
+    assert.equal(hljsFull.highlightAuto(query).language, LANGUAGE);
+  });
 
   it('does not reject valid Apex', async () => {
     // Without a space, `if(` was not accepted, so Apex was not detected.

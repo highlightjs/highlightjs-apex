@@ -29,7 +29,9 @@ This library will highlight Apex as used in Apex classes and triggers.
 
 ## SOQL requirements
 
-To highlight a SOQL query, it MUST be enclosed in square brackets (`[` and `]`). While creating a SOQL parser as a standalone sub-language (like javascript in html/Visualforce) would be ideal, this would require users to install both packages in a project and would get too messy. Each language can contain the other, so dependencies in the parsing become unwieldy.
+In Apex code, a SOQL query MUST be enclosed in square brackets (`[` and `]`). If the text is only a query, use the class `language-soql` or `language-sosl`. Then the query does not need the brackets, but it must be at the start of the text.
+
+While creating a SOQL parser as a standalone sub-language (like javascript in html/Visualforce) would be ideal, this would require users to install both packages in a project and would get too messy. Each language can contain the other, so dependencies in the parsing become unwieldy.
 
 ## Usage
 
