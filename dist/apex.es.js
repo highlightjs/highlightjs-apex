@@ -351,7 +351,7 @@ function apex_default(hljs) {
     "version"
   ];
   function words(...lists) {
-    const names = lists.flat().map((name) => name.split("|")[0].replace(/\./g, "\\."));
+    const names = lists.flat().map((name) => name.split("|")[0].replace(/[\\.]/g, "\\$&"));
     return `\\b(?:${names.join("|")})\\b`;
   }
   const IDENT = "[a-z]\\w*";
