@@ -1,4 +1,4 @@
-![](./assets/salesforce_platform.png)
+![](https://raw.githubusercontent.com/highlightjs/highlightjs-apex/main/assets/salesforce_platform.png)
 
 # Apex - a language grammar for the [Salesforce Platform](https://developer.salesforce.com)
 
@@ -20,7 +20,7 @@
 
 The screenshot was captured from a webpage using `apex.min.js` from the `dist` folder and the main `highlight.min.js` library.
 (Code is from [Salesforce Trigger Framework](https://dschach.github.io/salesforce-trigger-framework/))
-![Demo](assets/ApexHighlighting.png)
+![Demo](https://raw.githubusercontent.com/highlightjs/highlightjs-apex/main/assets/ApexHighlighting.png)
 Feel free to use any css library you'd like!
 
 ## Apex code requirements
