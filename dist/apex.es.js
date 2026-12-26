@@ -951,7 +951,7 @@ function apex_default(hljs) {
     contains: [...BIND_GROUPS, ...BIND_PARTS],
     relevance: 0
   };
-  const SPACE_OR_COMMENTS = /(?:\s|\/\/[^\n]*\n|\/\*(?:[^*]|\*(?!\/))*\*\/)*/;
+  const SPACE_OR_COMMENTS = /\s*(?:(?:\/\/[^\n]{0,500}\n|\/\*(?:[^*]|\*(?!\/)){0,500}\*\/)\s*){0,50}/;
   const SOQL_QUERY = {
     scope: "soql",
     begin: regex.concat(

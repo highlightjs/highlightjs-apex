@@ -551,6 +551,7 @@ describe('Apex speed', () => {
     'names and commas in a type': `Map<${'a,'.repeat(LENGTH / 2)}`,
     'asterisks in code in a comment': `/** {@code ${'\n * a'.repeat(LENGTH / 5)} */`,
     'open brackets in a comment': `/* ${'['.repeat(LENGTH)} */`,
+    'open brackets and open comments in code in a comment': `/** {@code ${'[/*'.repeat(LENGTH)} */`,
     digits: '1'.repeat(LENGTH)
   };
 
