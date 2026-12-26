@@ -1,7 +1,0 @@
-*
-
-!dist/**/*
-!package.json
-!src/**/*
-!test/**/*
-!assets/*
