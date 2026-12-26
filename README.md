@@ -183,6 +183,18 @@ npm run preview
 
 Then open <http://localhost:8080/tools/developer.html>. The page shows the highlighted code, the scope of each part, and the HTML. You can select a sample file, a theme, and the grammar: the source file, the built file, or the published version. Use the published version to compare the colors before and after a change.
 
+## Files in `dist`
+
+| File                  | Use                                                        |
+| --------------------- | ---------------------------------------------------------- |
+| `dist/apex.min.js`    | Browser build that registers itself with the global `hljs` |
+| `dist/apex.js`        | Browser build, not minified                                |
+| `dist/apex.es.min.js` | ES module build                                            |
+| `dist/apex.es.js`     | ES module build, not minified                              |
+| `dist/apex.cjs`       | CommonJS build, which `require('highlightjs-apex')` loads  |
+
+`npm run build:all` makes all 5 files. See [CONTRIBUTING.md](/CONTRIBUTING.md) for the other build commands.
+
 ## License
 
 Highlight.js is released under the BSD 3-Clause License. See [LICENSE](https://github.com/highlightjs/highlight.js/blob/main/LICENSE) file for details.

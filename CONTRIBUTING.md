@@ -35,12 +35,16 @@ To see the colors in a browser, type the command below, then open <http://localh
 
 The files in `dist` are committed, and the CI jobs check that they match the source. After a change to the grammar, build them again and commit them.
 
-To build `dist/apex.cjs`, type:
+To build the 3 readable files, `dist/apex.cjs`, `dist/apex.es.js`, and `dist/apex.js`, type:
 
     $ npm run build
 
 To build the 2 minified files, `dist/apex.min.js` and `dist/apex.es.min.js`, type:
 
     $ npm run build:cdn
+
+To build all 5 files with 1 command, type:
+
+    $ npm run build:all
 
 The minified files come from the [Highlight.js](https://github.com/highlightjs/highlight.js) CDN build. The first time, the script clones Highlight.js into `node_modules/.cache/highlight.js`, so you do not need to clone it yourself.

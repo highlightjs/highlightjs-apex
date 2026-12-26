@@ -5,7 +5,8 @@ import vm from 'node:vm';
 import hljsCore from 'highlight.js/lib/core';
 
 import apexSource from '../src/languages/apex.js';
-import apexEsm from '../dist/apex.es.min.js';
+import apexEsm from '../dist/apex.es.js';
+import apexEsmMin from '../dist/apex.es.min.js';
 import { paint, parseTheme } from './lib/theme.js';
 
 // Highlight.js has 1 default instance. `lib/common` registers the common
@@ -44,11 +45,13 @@ describe('Package', () => {
 });
 
 /**
- * Loads dist/apex.min.js the way a browser does: as a classic script that finds
+ * Loads a file from dist/ the way a browser does: as a classic script that finds
  * `hljs` in the global scope and registers the grammar with it.
+ *
+ * @param {string} file
  */
-async function loadBrowserBuild() {
-  const code = await read('../dist/apex.min.js', import.meta.url);
+async function loadBrowserBuild(file) {
+  const code = await read(`../dist/${file}`, import.meta.url);
   const hljs = hljsCore.newInstance();
   hljs.debugMode();
   vm.runInNewContext(code, { hljs });
@@ -74,9 +77,11 @@ if (process.env.UPDATE_MARKUP) {
 
 const builds = {
   'src/languages/apex.js': async () => instanceWith(apexSource),
-  'dist/apex.es.min.js': async () => instanceWith(apexEsm),
   'dist/apex.cjs': async () => instanceWith(apexCjs),
-  'dist/apex.min.js': loadBrowserBuild
+  'dist/apex.es.js': async () => instanceWith(apexEsm),
+  'dist/apex.js': () => loadBrowserBuild('apex.js'),
+  'dist/apex.es.min.js': async () => instanceWith(apexEsmMin),
+  'dist/apex.min.js': () => loadBrowserBuild('apex.min.js')
 };
 
 for (const [buildName, load] of Object.entries(builds)) {

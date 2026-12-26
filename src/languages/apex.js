@@ -390,7 +390,7 @@ export default function (hljs) {
   function words(...lists) {
     const names = lists
       .flat()
-      .map((name) => name.split('|')[0].replace(/\./g, '\\.'));
+      .map((name) => name.split('|')[0].replace(/[\\.]/g, '\\$&'));
     return `\\b(?:${names.join('|')})\\b`;
   }
 
