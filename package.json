@@ -6,6 +6,7 @@
   "module": "src/languages/apex.js",
   "scripts": {
     "build": "node scripts/build.js",
+    "build:all": "npm run build && npm run build:cdn",
     "build:cdn": "node scripts/build-cdn.js",
     "test": "npm run build && mocha",
     "test:update": "npm run build && UPDATE_MARKUP=1 mocha",
