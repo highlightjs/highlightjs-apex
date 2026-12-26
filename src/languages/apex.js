@@ -1088,8 +1088,10 @@ export default function (hljs) {
     relevance: 0
   };
 
-  // A comment can be before the first word of a query.
-  const SPACE_OR_COMMENTS = /(?:\s|\/\/[^\n]*\n|\/\*(?:[^*]|\*(?!\/))*\*\/)*/;
+  // A comment can be before the first word of a query. The limits keep a text
+  // with many comments that do not close from being slow.
+  const SPACE_OR_COMMENTS =
+    /\s*(?:(?:\/\/[^\n]{0,500}\n|\/\*(?:[^*]|\*(?!\/)){0,500}\*\/)\s*){0,50}/;
 
   const SOQL_QUERY = {
     scope: 'soql',
