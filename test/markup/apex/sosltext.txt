@@ -1,0 +1,1 @@
+FIND {map*} IN ALL FIELDS RETURNING Account(Id, Name WHERE Name = 'x'), Contact

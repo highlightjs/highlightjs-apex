@@ -1007,6 +1007,34 @@ function apex_default(hljs) {
     ],
     relevance: 10
   };
+  const SOQL_TEXT = {
+    scope: "soql",
+    begin: regex.concat(
+      /(?<![\s\S])/,
+      regex.lookahead(
+        regex.concat(SPACE_OR_COMMENTS, /(?:SELECT\s|FIND\s*[{':])/)
+      )
+    ),
+    endsWithParent: true,
+    // to the end of the text
+    keywords: { literal: LITERALS_LIST.map((word) => `${word}|0`) },
+    contains: [
+      SOQL_DATE_LITERALS[0],
+      // `LAST_N_DAYS:30`
+      {
+        scope: "title.function",
+        match: /\b(?:USER_MODE|SYSTEM_MODE|SECURITY_ENFORCED)\b/,
+        relevance: 5
+      },
+      ...[...SOQL_QUERY.contains, CURLIES, SEMICOLON].map((mode) => ({
+        ...mode,
+        relevance: 0
+      })),
+      // `Status__c`, `Owner__r`. It has no scope, the same as other fields.
+      { match: /\b[a-z]\w*__(?:c|r|e|mdt|x|b)\b/, relevance: 5 }
+    ],
+    relevance: 0
+  };
   const annotation = (name, relevance) => [
     {
       // `@SuppressWarnings('PMD')`. The parenthesis can be on the next line.
@@ -1284,7 +1312,7 @@ function apex_default(hljs) {
     // language is case-insensitive
     keywords: KEYWORDS,
     illegal: ILLEGALS,
-    contains: [...COMMENTS, ...APEX_PARTS, CURLIES]
+    contains: [SOQL_TEXT, ...COMMENTS, ...APEX_PARTS, CURLIES]
   };
 }
 export {

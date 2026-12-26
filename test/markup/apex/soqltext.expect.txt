@@ -1,0 +1,8 @@
+<span class="hljs-soql"><span class="hljs-comment">// The accounts of the last month</span>
+<span class="hljs-keyword">SELECT</span> Id<span class="hljs-punctuation">,</span> Name<span class="hljs-punctuation">,</span> Status__c<span class="hljs-punctuation">,</span> Owner__r<span class="hljs-punctuation">.</span>Name<span class="hljs-punctuation">,</span> <span class="hljs-punctuation">(</span><span class="hljs-keyword">SELECT</span> Id <span class="hljs-keyword">FROM</span> <span class="hljs-type">Contacts</span><span class="hljs-punctuation">)</span>
+<span class="hljs-keyword">FROM</span> <span class="hljs-type">Account</span>
+<span class="hljs-keyword">WHERE</span> CreatedDate <span class="hljs-operator">=</span> <span class="hljs-keyword">LAST_N_DAYS</span><span class="hljs-operator">:</span><span class="hljs-number">30</span> <span class="hljs-keyword">AND</span> Id <span class="hljs-keyword">IN</span> <span class="hljs-operator">:</span><span class="hljs-variable">accountIds</span> <span class="hljs-keyword">AND</span> Active__c <span class="hljs-operator">=</span> <span class="hljs-literal">true</span>
+<span class="hljs-keyword">WITH</span> <span class="hljs-title function_">USER_MODE</span>
+<span class="hljs-title function_">ORDER BY</span> Name
+<span class="hljs-keyword">LIMIT</span> <span class="hljs-number">10</span><span class="hljs-punctuation">;</span>
+</span>

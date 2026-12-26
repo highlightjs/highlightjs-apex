@@ -1,0 +1,7 @@
+// The accounts of the last month
+SELECT Id, Name, Status__c, Owner__r.Name, (SELECT Id FROM Contacts)
+FROM Account
+WHERE CreatedDate = LAST_N_DAYS:30 AND Id IN :accountIds AND Active__c = true
+WITH USER_MODE
+ORDER BY Name
+LIMIT 10;
