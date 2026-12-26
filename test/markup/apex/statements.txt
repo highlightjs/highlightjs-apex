@@ -6,12 +6,15 @@ switch on Trigger.operationType {
 	when BEFORE_INSERT, AFTER_UPDATE { run(); }
 	when Account acct { run(acct); }
 	when 1, 'two', null { run(); }
+	when -1 { run(); }
 	when else { }
 }
 try { update as user accounts; } catch (DmlException e) { throw new MyException('a'); } finally { }
 insert new List<Account>{ new Account(Id = x, Name = 'a') };
 insert(records, false);
 merge first second;
+upsert accounts External_Id__c;
+upsert as user accounts External_Id__c;
 Type accountType = Account.class;
 String after = 'The line after Account.class has its colors.';
 Object value = (Map<String, Object>) JSON.deserializeUntyped(body);

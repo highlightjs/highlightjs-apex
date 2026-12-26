@@ -692,8 +692,10 @@ export default function (hljs) {
   const DECLARED_TYPE = {
     scope: 'type',
     match: regex.concat(
-      // The first name in `merge account duplicate;` is not a type.
-      `\\b(?<!\\bmerge\\s)${NOT_RESERVED}(?!${FOREIGN_TYPES})${IDENT}\\b`,
+      // The first name in `merge account duplicate;` and in
+      // `upsert as user accounts Key__c;` is not a type.
+      '\\b(?<!\\b(?:merge|upsert)\\s(?:as\\s(?:user|system)\\s)?)',
+      `${NOT_RESERVED}(?!${FOREIGN_TYPES})${IDENT}\\b`,
       `(?=(?:\\.${IDENT}){0,5}(?:\\s*\\[\\s*\\])?\\s+${IDENT}`,
       `(?:\\s*(?:=(?![=>])|[;:,){])|${PARAMS_AHEAD}))`
     ),
@@ -1166,7 +1168,7 @@ export default function (hljs) {
         ...COMMENTS,
         ...STRINGS,
         NUMBERS,
-        { scope: 'keyword', match: `${IDENT}(?=\\s*=)`, relevance: 0 },
+        { scope: 'keyword', match: `\\b${IDENT}\\b(?=\\s*=)`, relevance: 0 },
         OPERATORS,
         COMMA
       ],
@@ -1300,6 +1302,7 @@ export default function (hljs) {
       ...COMMENTS,
       ...STRINGS,
       NUMBERS,
+      OPERATORS,
       { scope: 'keyword', match: /\belse\b/, relevance: 0 },
       { scope: 'literal', match: words(LITERALS_LIST), relevance: 0 },
       {
@@ -1388,7 +1391,8 @@ export default function (hljs) {
     /["`#\\$]/,
     /<\/|<!--/,
     /->|::|:=/,
-    `^\\s*${FOREIGN_IMPORTS}\\s`,
+    // Not `\s*`, which is slow for a long run of blank lines
+    `^[ \\t]*${FOREIGN_IMPORTS}\\s`,
     `${FOREIGN_TYPES}\\s+[a-z_]`,
     /@Override\b/,
     /<>\(/, // `new ArrayList<>()`

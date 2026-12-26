@@ -28,7 +28,7 @@ export function parseTheme(css) {
       const name = declaration.slice(0, colon).trim();
       const value = declaration.slice(colon + 1).trim();
       if (name.startsWith('--')) variables[name] = value;
-      // A browser ignores `font-style: bold`, because it is not valid.
+      // A browser ignores all other words here, such as `bold`.
       if (name === 'color') style.color = value;
       if (name === 'font-style' && /^(?:normal|italic)$/.test(value)) {
         style.italic = value === 'italic';
