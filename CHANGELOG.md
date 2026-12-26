@@ -1,5 +1,24 @@
 # Changelog
 
+## [1.68.2](https://github.com/highlightjs/highlightjs-apex/compare/v1.68.1...v1.68.2) (2026-12-26)
+
+
+### Bug Fixes
+
+* **grammar:** Limit the comments that can come before a SOQL query ([#156](https://github.com/highlightjs/highlightjs-apex/issues/156)) ([a896ade](https://github.com/highlightjs/highlightjs-apex/commit/a896adee0f59768b90983b8e9c686288cfac04ef))
+* **grammar:** Remove polynomial backtracking in SOQL FROM and doc examples ([#152](https://github.com/highlightjs/highlightjs-apex/issues/152)) ([80c9943](https://github.com/highlightjs/highlightjs-apex/commit/80c99435b45e28a4ada010279acc49cc785205a5))
+
+
+### Build System
+
+* **dist:** Add readable browser and ES module files to the package ([#154](https://github.com/highlightjs/highlightjs-apex/issues/154)) ([7efed6e](https://github.com/highlightjs/highlightjs-apex/commit/7efed6efe934214612c601ed6e1c6565034d1ecf))
+* **package:** Load the README images from GitHub ([#157](https://github.com/highlightjs/highlightjs-apex/issues/157)) ([a9c5f95](https://github.com/highlightjs/highlightjs-apex/commit/a9c5f95e370a125a41129f8cdb58e573a9a782e6))
+
+
+### Continuous Integration
+
+* **release-please:** Use a personal token for release pull requests ([#155](https://github.com/highlightjs/highlightjs-apex/issues/155)) ([8482b60](https://github.com/highlightjs/highlightjs-apex/commit/8482b605beac1201ef2956c8c129272962207adf))
+
 ## [1.68.1](https://github.com/highlightjs/highlightjs-apex/compare/v1.68.0...v1.68.1) (2026-12-25)
 
 
