@@ -77,8 +77,7 @@ export default function (hljs) {
     'sobject|10',
     'string|0',
     'time|0',
-    'void|0',
-    'float|0'
+    'void|0'
   ];
 
   const DMLS = [
@@ -1095,6 +1094,33 @@ export default function (hljs) {
   const SPACE_OR_COMMENTS =
     /\s*(?:(?:\/\/[^\n]{0,500}\n|\/\*(?:[^*]|\*(?!\/)){0,500}\*\/)\s*){0,50}/;
 
+  // `(Id, Name WHERE Name = 'x')` after an object name. It gets its contents
+  // below, after SOQL_QUERY.
+  const SOSL_FIELDS = {
+    begin: /\(/,
+    beginScope: 'punctuation',
+    end: /\)|(?=\])/,
+    endScope: 'punctuation',
+    relevance: 0
+  };
+
+  // `RETURNING Account(Id, Name), Contact`
+  const SOSL_RETURNING = {
+    begin: /(?<!\.)\bRETURNING(?=\s+[a-z])/,
+    beginScope: 'keyword',
+    end: /(?=[\];]|\b(?:WITH|LIMIT|UPDATE)\b)/,
+    contains: [
+      ...COMMENTS,
+      SOSL_FIELDS,
+      {
+        scope: 'type',
+        match: `\\b(?!(?:WITH|LIMIT|UPDATE)\\b)${IDENT}`,
+        relevance: 0
+      },
+      COMMA
+    ]
+  };
+
   const SOQL_QUERY = {
     scope: 'soql',
     begin: regex.concat(
@@ -1122,6 +1148,7 @@ export default function (hljs) {
         match: [/\bFROM/, SPACE, IDENT],
         scope: { 1: 'keyword', 3: 'type' }
       },
+      SOSL_RETURNING,
       { scope: 'keyword', match: /\bSET\s+OPTIONS\b/ },
       {
         // The name in `WITH Name(key = value)`. The name in
@@ -1148,6 +1175,11 @@ export default function (hljs) {
     ],
     relevance: 10
   };
+
+  SOSL_FIELDS.contains = [
+    SOSL_FIELDS,
+    ...SOQL_QUERY.contains.filter((mode) => mode !== PARENS)
+  ];
 
   // A text that is only a query, without `[` and `]`, for `language-soql` and
   // `language-sosl`. The query must be at the start of the text. `find(` is a

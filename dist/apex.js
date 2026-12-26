@@ -82,8 +82,7 @@ var hljsApex = (() => {
       "sobject|10",
       "string|0",
       "time|0",
-      "void|0",
-      "float|0"
+      "void|0"
     ];
     const DMLS = [
       "insert",
@@ -976,6 +975,28 @@ var hljsApex = (() => {
       relevance: 0
     };
     const SPACE_OR_COMMENTS = /\s*(?:(?:\/\/[^\n]{0,500}\n|\/\*(?:[^*]|\*(?!\/)){0,500}\*\/)\s*){0,50}/;
+    const SOSL_FIELDS = {
+      begin: /\(/,
+      beginScope: "punctuation",
+      end: /\)|(?=\])/,
+      endScope: "punctuation",
+      relevance: 0
+    };
+    const SOSL_RETURNING = {
+      begin: /(?<!\.)\bRETURNING(?=\s+[a-z])/,
+      beginScope: "keyword",
+      end: /(?=[\];]|\b(?:WITH|LIMIT|UPDATE)\b)/,
+      contains: [
+        ...COMMENTS,
+        SOSL_FIELDS,
+        {
+          scope: "type",
+          match: `\\b(?!(?:WITH|LIMIT|UPDATE)\\b)${IDENT}`,
+          relevance: 0
+        },
+        COMMA
+      ]
+    };
     const SOQL_QUERY = {
       scope: "soql",
       begin: regex.concat(
@@ -1003,6 +1024,7 @@ var hljsApex = (() => {
           match: [/\bFROM/, SPACE, IDENT],
           scope: { 1: "keyword", 3: "type" }
         },
+        SOSL_RETURNING,
         { scope: "keyword", match: /\bSET\s+OPTIONS\b/ },
         {
           // The name in `WITH Name(key = value)`. The name in
@@ -1029,6 +1051,10 @@ var hljsApex = (() => {
       ],
       relevance: 10
     };
+    SOSL_FIELDS.contains = [
+      SOSL_FIELDS,
+      ...SOQL_QUERY.contains.filter((mode) => mode !== PARENS)
+    ];
     const SOQL_TEXT = {
       scope: "soql",
       begin: regex.concat(

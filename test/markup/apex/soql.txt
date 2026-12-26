@@ -27,3 +27,5 @@ List<Account> options = [
 ];
 List<Account__dlm> rows = [SELECT Id FROM Account__dlm SET OPTIONS (dataspace = 'default', honorEmptyStrings = true)];
 List<List<SObject>> snippets = [FIND 'Acme' /* c */ RETURNING Account(Name /* last */) WITH SNIPPET (target_length = 120) WITH USER_MODE];
+List<List<SObject>> found = [FIND 'x' IN ALL FIELDS RETURNING Account(Id, Name WHERE (Name = 'x' OR toLabel(Status__c) = 'b') LIMIT 5), Contact(Id), Lead LIMIT 10];
+found = [FIND :term RETURNING Account, Contact WITH METADATA = 'LABELS'];
