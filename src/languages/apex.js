@@ -816,13 +816,13 @@ export default function (hljs) {
     relevance: 0
   });
 
-  const DOC_TAG_AHEAD = `[ \\t]*@(?:${DOC_TAGS.join('|')})\\b(?!-)`;
+  const DOC_TAG_NAME = `@(?:${DOC_TAGS.join('|')})\\b(?!-)`;
 
   // The `*` at the start of a comment line, inside code or a parameter list.
   // It keeps the color of the comment.
   const COMMENT_LEADER = {
     scope: 'comment',
-    match: `^[ \\t]*\\*(?!\\/)(?!${DOC_TAG_AHEAD})`,
+    match: `^[ \\t]*\\*(?!\\/)(?![ \\t]*${DOC_TAG_NAME})`,
     relevance: 0
   };
 
@@ -964,9 +964,10 @@ export default function (hljs) {
       {
         // `@example`, alone on its line, with code below it. If `{@code` is on
         // the next line, the rule for `{@code` highlights the code.
-        begin: /(?<![\w.])@example(?=[ \t]*$)(?![ \t]*\n[ \t]*\*?[ \t]*\{@)/,
+        begin:
+          /(?<![\w.])@example(?=[ \t]*$)(?![ \t]*\n[ \t]*(?:\*[ \t]*)?\{@)/,
         beginScope: 'doctag',
-        end: `(?=^[ \\t]*\\*?${DOC_TAG_AHEAD})|(?=\\*\\/)`,
+        end: `(?=^[ \\t]*(?:\\*[ \\t]*)?${DOC_TAG_NAME})|(?=\\*\\/)`,
         contains: [DOC_MARKUP, DOC_CODE],
         relevance: 0
       },
@@ -1108,9 +1109,14 @@ export default function (hljs) {
       ...SOQL_DATE_LITERALS,
       NUMBERS,
       SOQL_BIND,
+      // 2 rules, because an optional dot between 2 names is slow
       {
-        match: [/\bFROM/, SPACE, IDENT, /\.?/, `(?:${IDENT})?`],
+        match: [/\bFROM/, SPACE, IDENT, /\./, IDENT],
         scope: { 1: 'keyword', 3: 'type', 4: 'punctuation', 5: 'type' }
+      },
+      {
+        match: [/\bFROM/, SPACE, IDENT],
+        scope: { 1: 'keyword', 3: 'type' }
       },
       { scope: 'keyword', match: /\bSET\s+OPTIONS\b/ },
       {
