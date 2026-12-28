@@ -8,6 +8,10 @@ node_modules
 
 /dist
 
+CHANGELOG.md
+package-lock.json
+.release-please-manifest.json
+
 *.txt
 demo/*.cls
 demo/*.css
