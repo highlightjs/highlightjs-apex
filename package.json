@@ -28,11 +28,7 @@
     "highlightjs",
     "highlight.js"
   ],
-  "files": [
-    "dist",
-    "src",
-    "CHANGELOG.md"
-  ],
+  "files": ["dist", "src", "CHANGELOG.md"],
   "author": "David Schach (https://github.com/dschach)",
   "license": "MIT",
   "bugs": {
@@ -49,5 +45,8 @@
     "prettier": "3.10.3",
     "prettier-plugin-apex": "^3.0.0",
     "release-please": "^17.13.1"
+  },
+  "allowScripts": {
+    "esbuild": false
   }
 }

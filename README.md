@@ -205,7 +205,7 @@ To see how the grammar highlights your code, start a web server in this folder:
 npm run preview
 ```
 
-Then open <http://localhost:8080/tools/developer.html>. The page shows the highlighted code, the scope of each part, and the HTML. You can select a sample file, a theme, and the grammar: the source file, the built file, or the published version. Use the published version to compare the colors before and after a change.
+Then open <http://localhost:8080/tools/developer.html>. The page shows the highlighted code, the scope of each part, and the HTML. You can select a sample file, a theme, and the grammar: the source file, the built file, or the published version. Use the published version to compare the colors before and after a change. The page always uses the language in the **Language** list, and does not detect the language.
 
 ## Files in `dist`
 
