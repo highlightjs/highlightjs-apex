@@ -91,9 +91,7 @@
 				<button id="show-structure" type="button">Show/hide structure</button>
 				<label
 					>Language
-					<select id="language">
-						<option value="">(Auto)</option>
-					</select></label
+					<select id="language"></select></label
 				>
 				<label
 					>Theme
@@ -471,11 +469,13 @@
 			function update() {
 				const language = languageSelect.value;
 				const code = source.value;
+				// Without the grammar there is no language to use. Keep the load error on the page.
+				if (!hljs.getLanguage(language)) return;
 				errorBox.textContent = '';
 				let result;
 				const start = performance.now();
 				try {
-					result = hljs.getLanguage(language) ? hljs.highlight(code, { language, ignoreIllegals: true }) : hljs.highlightAuto(code);
+					result = hljs.highlight(code, { language, ignoreIllegals: true });
 				} catch (error) {
 					errorBox.textContent = String(error.stack || error);
 					return;
@@ -487,14 +487,7 @@
 					span.dataset.klass = span.className.replace(/hljs-/g, '');
 				}
 
-				let stats = `${result.language}: relevance ${result.relevance}`;
-				if (result.secondBest) {
-					stats += `, ${result.secondBest.language}: ${result.secondBest.relevance}`;
-				}
-				if (result.illegal) {
-					stats += ', illegal';
-				}
-				$('rendering-stats').textContent = stats;
+				$('rendering-stats').textContent = result.illegal ? `${result.language}, illegal` : result.language;
 				$('rendering-time').textContent = time.toFixed(2);
 				markup.textContent = result.value;
 				saveSettings();
@@ -553,7 +546,8 @@
 			const savedCode = localStorage.getItem(KEYS.code);
 			if (savedCode) {
 				source.value = savedCode;
-				languageSelect.value = localStorage.getItem(KEYS.language) ?? 'apex';
+				const savedLanguage = localStorage.getItem(KEYS.language);
+				languageSelect.value = hljs.getLanguage(savedLanguage) ? savedLanguage : 'apex';
 				update();
 			} else {
 				await loadSample('samplecode.cls');
