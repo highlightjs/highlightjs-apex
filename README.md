@@ -33,6 +33,28 @@ In Apex code, a SOQL query MUST be enclosed in square brackets (`[` and `]`). If
 
 While creating a SOQL parser as a standalone sub-language (like javascript in html/Visualforce) would be ideal, this would require users to install both packages in a project and would get too messy. Each language can contain the other, so dependencies in the parsing become unwieldy.
 
+## Highlight.js compatibility
+
+| `highlightjs-apex` | Highlight.js |
+| ------------------ | ------------ |
+| Version 1          | Version 11   |
+
+Version 2 of `highlightjs-apex` will be compatible with version 12 of Highlight.js, when version 12 is released.
+
+### Prepare for Highlight.js 12
+
+Highlight.js 12 will remove language auto-detection. `highlightAuto` will no longer exist, and `highlightAll` will not highlight a block that has no language. You can make these changes now, because they also work with version 11:
+
+- Add the language to each code block: `<pre><code class="language-apex">`. For a query without brackets, use `language-soql` or `language-sosl`.
+- Replace `hljs.highlightAuto(code)` with `hljs.highlight(code, { language: 'apex' })`.
+
+If every block without a language on your page is Apex, set the language before you highlight:
+
+```js
+document.querySelectorAll('pre:not([class]) > code:not([class])').forEach((block) => block.classList.add('language-apex'));
+hljs.highlightAll();
+```
+
 ## Usage
 
 Simply include the Highlight.js library in your webpage or Node app, then load this module. For more complex usage, see [highlight.js usage](https://github.com/highlightjs/highlight.js#basic-usage).
@@ -44,7 +66,7 @@ Simply load this module after loading Highlight.js. You'll use the minified vers
 For more details see [Highlight.js main page](https://github.com/highlightjs/highlight.js#highlightjs).
 
 ```html
-<link rel="stylesheet" href="/path/to/styles/monokai-apex.css" />
+<link rel="stylesheet" href="/path/to/themes/monokai-apex.css" />
 <script type="text/javascript" src="/path/to/highlight.min.js"></script>
 <script type="text/javascript" src="/path/to/apex.min.js"></script>
 <script type="text/javascript">
@@ -52,9 +74,9 @@ For more details see [Highlight.js main page](https://github.com/highlightjs/hig
 </script>
 ```
 
-You can use any stylesheet. Apex developers may want to use the custom theme in this repository, `src/styles/monokai-apex.css`, which is based on MavensMate's Monokai.
+You can use any stylesheet. Apex developers may want to use the custom theme in this repository, `src/themes/monokai-apex.css`, which is based on MavensMate's Monokai.
 
-This will find and highlight code inside of `<pre><code>` tags; it tries to detect the language automatically. If automatic detection doesn’t work for you, or you simply prefer to be explicit, you can specify the language in the `class` attribute:
+This will find and highlight code inside of `<pre><code>` tags; it tries to detect the language automatically ([Highlight.js 12 will not](#prepare-for-highlightjs-12)). If automatic detection doesn’t work for you, or you simply prefer to be explicit, you can specify the language in the `class` attribute:
 
 ```html
 <pre><code class="language-apex">...</code></pre>
@@ -73,7 +95,7 @@ To skip highlighting of a code block completely, use the `nohighlight` class:
 Common JS:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlightjs-apex/src/styles/monokai-apex.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlightjs-apex/src/themes/monokai-apex.css" />
 <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release/build/highlight.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/highlightjs-apex/dist/apex.min.js"></script>
 <script>
@@ -84,7 +106,7 @@ Common JS:
 ES6 Modules:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlightjs-apex/src/styles/monokai-apex.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlightjs-apex/src/themes/monokai-apex.css" />
 <script type="module">
 	import hljs from 'https://cdn.jsdelivr.net/gh/highlightjs/cdn-release/build/es/highlight.min.js';
 	import hljsApex from 'https://cdn.jsdelivr.net/npm/highlightjs-apex/dist/apex.es.min.js';
@@ -101,7 +123,7 @@ ES6 Modules:
 Common JS:
 
 ```html
-<link rel="stylesheet" href="https://unpkg.com/highlightjs-apex/src/styles/monokai-apex.css" />
+<link rel="stylesheet" href="https://unpkg.com/highlightjs-apex/src/themes/monokai-apex.css" />
 <script src="https://unpkg.com/@highlightjs/cdn-assets/highlight.min.js"></script>
 <script src="https://unpkg.com/highlightjs-apex/dist/apex.min.js"></script>
 <script>
@@ -112,7 +134,7 @@ Common JS:
 ES6 Modules:
 
 ```html
-<link rel="stylesheet" href="https://unpkg.com/highlightjs-apex/src/styles/monokai-apex.css" />
+<link rel="stylesheet" href="https://unpkg.com/highlightjs-apex/src/themes/monokai-apex.css" />
 <script type="module">
 	import hljs from 'https://unpkg.com/@highlightjs/cdn-assets/es/highlight.min.js';
 	import hljsApex from 'https://unpkg.com/highlightjs-apex/dist/apex.es.min.js';
@@ -172,8 +194,8 @@ var html = hljs.highlight('Account acct = new Account();', { language: 'apex' })
 
 ### Styles
 
-There are many styles to choose from at [https://highlightjs.org/demo](https://highlightjs.org/demo). They can be downloaded from [the GitHub repository](https://github.com/highlightjs/highlight.js/tree/main/src/styles) and referenced from unpkg.com (see sample html above).
-A great stylesheet for Apex is in this repo in the [styles folder](https://github.com/highlightjs/highlightjs-apex/tree/main/src/styles).
+There are many styles to choose from at [https://highlightjs.org/demo](https://highlightjs.org/demo). They can be downloaded from [the GitHub repository](https://github.com/highlightjs/highlight.js/tree/main/src/themes) and referenced from unpkg.com (see sample html above).
+A great stylesheet for Apex is in this repo in the [themes folder](https://github.com/highlightjs/highlightjs-apex/tree/main/src/themes).
 
 ## Preview
 

@@ -7,6 +7,8 @@ version: 2
 updates:
   - package-ecosystem: 'npm' # See documentation for possible values
     directory: '/' # Location of package manifests
+    # Raise the range in package.json for each new release, also when the old range allows it
+    versioning-strategy: 'increase'
     commit-message:
       prefix: 'deps' # packaged dependencies
       prefix-development: 'build' # dev-dependencies

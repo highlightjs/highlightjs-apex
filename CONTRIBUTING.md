@@ -23,7 +23,7 @@ The files in `test/markup/apex` hold the samples and the expected HTML. After a 
 
     $ npm run test:update
 
-The color tests in `test/index.js` read `src/styles/monokai-apex.css`. They check that each kind of word gets the correct color in that theme.
+The color tests in `test/index.js` read `src/themes/monokai-apex.css`. They check that each kind of word gets the correct color in that theme.
 
 ## Preview
 
