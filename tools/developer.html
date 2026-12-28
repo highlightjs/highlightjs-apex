@@ -4,7 +4,7 @@
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<title>Apex for Highlight.js: developer</title>
-		<link id="theme" rel="stylesheet" href="../src/styles/monokai-apex.css" />
+		<link id="theme" rel="stylesheet" href="../src/themes/monokai-apex.css" />
 		<style>
 			body {
 				font-family: system-ui, sans-serif;
@@ -130,9 +130,9 @@
 		</div>
 
 		<script type="module">
-			import hljs from 'https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets/es/highlight.min.js';
+			import hljs from 'https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11/es/highlight.min.js';
 
-			const THEME_BASE = 'https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets/styles/';
+			const THEME_BASE = 'https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11/styles/';
 			const THEMES = [
 				'1c-light',
 				'a11y-dark',
@@ -458,7 +458,7 @@
 			themeSelect.append(builtIn);
 
 			function setTheme(name) {
-				$('theme').href = name === APEX_THEME ? `../src/styles/${name}.css` : `${THEME_BASE}${name}.min.css`;
+				$('theme').href = name === APEX_THEME ? `../src/themes/${name}.css` : `${THEME_BASE}${name}.min.css`;
 			}
 
 			function saveSettings() {

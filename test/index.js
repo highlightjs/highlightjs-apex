@@ -117,8 +117,8 @@ describe('Apex language registration', () => {
 describe('Colors of the theme monokai-apex.css', () => {
   const COLORS = {
     '#f8f8f2': 'white',
-    '#75715e': 'gray',
-    '#f92672': 'pink',
+    '#949078': 'gray',
+    '#ff4d4d': 'pink',
     '#a6e22e': 'green',
     '#66d9ef': 'cyan',
     '#e6db74': 'yellow',
@@ -130,13 +130,13 @@ describe('Colors of the theme monokai-apex.css', () => {
 
   before(async () => {
     theme = parseTheme(
-      await read('../src/styles/monokai-apex.css', import.meta.url)
+      await read('../src/themes/monokai-apex.css', import.meta.url)
     );
     hljs = instanceWith(apexSource);
   });
 
   it('has only valid font styles', async () => {
-    const css = await read('../src/styles/monokai-apex.css', import.meta.url);
+    const css = await read('../src/themes/monokai-apex.css', import.meta.url);
     const values = [...css.matchAll(/font-style:\s*([^;]+);/g)];
     assert.ok(values.length > 0);
     for (const [declaration, value] of values) {
