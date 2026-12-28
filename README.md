@@ -41,6 +41,20 @@ While creating a SOQL parser as a standalone sub-language (like javascript in ht
 
 Version 2 of `highlightjs-apex` will be compatible with version 12 of Highlight.js, when version 12 is released.
 
+### Prepare for Highlight.js 12
+
+Highlight.js 12 will remove language auto-detection. `highlightAuto` will no longer exist, and `highlightAll` will not highlight a block that has no language. You can make these changes now, because they also work with version 11:
+
+- Add the language to each code block: `<pre><code class="language-apex">`. For a query without brackets, use `language-soql` or `language-sosl`.
+- Replace `hljs.highlightAuto(code)` with `hljs.highlight(code, { language: 'apex' })`.
+
+If every block without a language on your page is Apex, set the language before you highlight:
+
+```js
+document.querySelectorAll('pre:not([class]) > code:not([class])').forEach((block) => block.classList.add('language-apex'));
+hljs.highlightAll();
+```
+
 ## Usage
 
 Simply include the Highlight.js library in your webpage or Node app, then load this module. For more complex usage, see [highlight.js usage](https://github.com/highlightjs/highlight.js#basic-usage).
@@ -62,7 +76,7 @@ For more details see [Highlight.js main page](https://github.com/highlightjs/hig
 
 You can use any stylesheet. Apex developers may want to use the custom theme in this repository, `src/themes/monokai-apex.css`, which is based on MavensMate's Monokai.
 
-This will find and highlight code inside of `<pre><code>` tags; it tries to detect the language automatically. If automatic detection doesn’t work for you, or you simply prefer to be explicit, you can specify the language in the `class` attribute:
+This will find and highlight code inside of `<pre><code>` tags; it tries to detect the language automatically ([Highlight.js 12 will not](#prepare-for-highlightjs-12)). If automatic detection doesn’t work for you, or you simply prefer to be explicit, you can specify the language in the `class` attribute:
 
 ```html
 <pre><code class="language-apex">...</code></pre>
