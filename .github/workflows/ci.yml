@@ -21,8 +21,9 @@ concurrency:
 
 jobs:
   test:
-    # The release pull request changes only the version and the changelog.
-    if: ${{ !startsWith(github.head_ref, 'release-please--') }}
+    # The release pull request changes only the version and the changelog. A fork
+    # can use the same branch name, so the branch must be in this repository.
+    if: ${{ !(startsWith(github.head_ref, 'release-please--') && github.event.pull_request.head.repo.full_name == github.repository) }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -50,7 +51,7 @@ jobs:
       # repository. They must match the source. -I ignores the line that names the
       # Highlight.js version.
       - name: 'Check that dist/ matches the source'
-        run: git diff --exit-code -I'compiled for Highlight\.js [0-9.]* \*/$' -- dist/
+        run: git diff --exit-code -I'compiled for Highlight\.js [^ ]* \*/$' -- dist/
 
   # The minified files in dist/ must be the same as the files of the Highlight.js
   # CDN build, as in the highlightjs/highlightjs-grammar-template repository. This
@@ -62,7 +63,7 @@ jobs:
   # tools/build.js. If the job fails after an update of rollup.config.mjs, rollup,
   # or terser, compare the terser options with tools/build_config.js there.
   extra-build:
-    if: ${{ !startsWith(github.head_ref, 'release-please--') }}
+    if: ${{ !(startsWith(github.head_ref, 'release-please--') && github.event.pull_request.head.repo.full_name == github.repository) }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -90,4 +91,4 @@ jobs:
         run: node tools/build.js -t cdn
 
       - name: 'Check that the minified files match the CDN build'
-        run: git -C extra/highlightjs-apex diff --exit-code -I'compiled for Highlight\.js [0-9.]* \*/$' -- dist/apex.min.js dist/apex.es.min.js
+        run: git -C extra/highlightjs-apex diff --exit-code -I'compiled for Highlight\.js [^ ]* \*/$' -- dist/apex.min.js dist/apex.es.min.js

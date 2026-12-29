@@ -4,5 +4,5 @@
 # The markup tests compare files byte for byte, so the fixtures keep LF line endings on every system.
 test/** text=auto eol=lf
 
-# Build output, made by the scripts in scripts/
+# Build output, made by rollup.config.mjs
 dist/** linguist-generated

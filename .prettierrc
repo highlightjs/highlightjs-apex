@@ -43,6 +43,10 @@
 			"options": { "parser": "json", "useTabs": false, "printWidth": 80 }
 		},
 		{
+			"files": "package.json",
+			"options": { "parser": "json-stringify" }
+		},
+		{
 			"files": "doc*/**/*.html",
 			"options": {
 				"parser": "html",

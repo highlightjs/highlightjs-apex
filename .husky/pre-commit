@@ -1,0 +1,4 @@
+# Format only the files being committed (Prettier via lint-staged, which
+# re-stages them). A failure blocks the commit on purpose, also when the npm
+# dependencies are not installed. Then run `npm install`.
+npm run precommit

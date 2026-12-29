@@ -213,7 +213,7 @@ A great stylesheet for Apex is in this repo in the [themes folder](https://githu
 
 ### Set up
 
-You need Node.js (the version in `.node-version`) and, for the preview, Python 3. We recommend nvm to manage more than one Node.js version.
+You need Node.js 22.22.1 or later, because lint-staged 17 needs that version, and Python 3 for the preview. The CI jobs use the version in `.node-version`. We recommend nvm to manage more than one Node.js version.
 
 ```bash
 git clone https://github.com/highlightjs/highlightjs-apex.git
@@ -263,6 +263,13 @@ CI runs the first command. The second command fixes the format.
 npm run prettier:verify
 npm run prettier
 ```
+
+### Commits
+
+`npm install` sets up the Husky git hooks:
+
+- The `commit-msg` hook runs `scripts/lint-commit-msg.cjs`. Each commit title must be a Conventional Commit with a scope, such as `fix(grammar): show the object names in SOSL as types`.
+- The `pre-commit` hook runs lint-staged, which formats the staged files with Prettier.
 
 ### Preview the next release
 

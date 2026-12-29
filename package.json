@@ -19,9 +19,11 @@
     "build": "rollup -c",
     "test": "npm run build && mocha",
     "test:update": "npm run build && UPDATE_MARKUP=1 mocha",
+    "precommit": "lint-staged",
+    "prepare": "husky",
     "preview": "echo Developer page: http://localhost:8080/tools/developer.html && python3 -m http.server 8080",
-    "prettier:verify": "prettier --list-different \"{test,src,demo,scripts,tools}/**/*\"",
-    "prettier": "prettier --write \"{test,src,demo,scripts,tools}/**/*\"",
+    "prettier:verify": "prettier --check .",
+    "prettier": "prettier --write .",
     "release:preview": "release-please release-pr --token=$GITHUB_TOKEN --repo-url=highlightjs/highlightjs-apex --debug --target-branch=main --dry-run"
   },
   "repository": {
@@ -52,11 +54,16 @@
     "@highlightjs/cdn-assets": "^11.11.1"
   },
   "devDependencies": {
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.1",
     "mocha": "^12.0.3",
     "prettier": "3.10.3",
     "prettier-plugin-apex": "^3.0.0",
     "release-please": "^17.13.1",
     "rollup": "^5.2.1",
     "terser": "^5.51.4"
+  },
+  "lint-staged": {
+    "*": "prettier --write --ignore-unknown"
   }
 }
