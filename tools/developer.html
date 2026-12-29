@@ -233,7 +233,8 @@
 			}
 
 			function setTheme(href) {
-				$('theme').href = href;
+				// The value comes from the page, so encode it before it becomes an address.
+				$('theme').href = encodeURI(href);
 			}
 
 			function themeName() {

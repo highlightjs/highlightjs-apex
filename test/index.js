@@ -92,7 +92,8 @@ describe('Banner', () => {
 describe('Strict mode', () => {
   // ES modules are always strict. The other files need the directive, and it works
   // only as the first statement, after comments.
-  const FIRST_STATEMENT = /^(?:\s|\/\*[\s\S]*?\*\/|\/\/[^\n]*\n)*"use strict";/;
+  const FIRST_STATEMENT =
+    /^(?:\s|\/\*[^*]*\*+(?:[^/*][^*]*\*+)*\/|\/\/[^\n]*\n)*"use strict";/;
 
   for (const file of ['apex.cjs', 'apex.js']) {
     it(`is on in dist/${file}`, async () => {
