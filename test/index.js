@@ -2,22 +2,40 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import vm from 'node:vm';
-import hljsCore from 'highlight.js/lib/core';
+import hljsCore from '@highlightjs/cdn-assets/es/core.min.js';
 
 import apexSource from '../src/languages/apex.js';
-import apexEsm from '../dist/apex.es.js';
-import apexEsmMin from '../dist/apex.es.min.js';
 import { paint, parseTheme } from './lib/theme.js';
 
-// Highlight.js has 1 default instance. `lib/common` registers the common
-// languages with it, and `highlight.js` registers all of them. So read the list
-// of common languages before the full build loads.
-const { default: hljsCommon } = await import('highlight.js/lib/common');
+// The tests use the same Highlight.js package that this package ships.
+const CDN = '@highlightjs/cdn-assets';
+// The common bundle is a separate instance with only the common languages.
+const { default: hljsCommon } = await import(`${CDN}/es/highlight.min.js`);
 const COMMON_LANGUAGES = hljsCommon.listLanguages();
-const { default: hljsFull } = await import('highlight.js');
+// cdn-assets has no bundle with all languages, so register each one.
+const hljsFull = hljsCore.newInstance();
+const languageDir = new URL(
+  '.',
+  import.meta.resolve(`${CDN}/es/languages/apache.min.js`)
+);
+for (const file of await readdir(languageDir)) {
+  if (!file.endsWith('.min.js')) continue;
+  const { default: grammar } = await import(new URL(file, languageDir));
+  hljsFull.registerLanguage(file.replace('.min.js', ''), grammar);
+}
 
 const require = createRequire(import.meta.url);
 const apexCjs = require('../dist/apex.cjs');
+
+// The ES modules in dist/ have no package.json with "type": "module", so Node
+// gives a warning when it imports them by path. A data: URL is always an ES module.
+async function importDist(file) {
+  const code = await readFile(new URL(`../dist/${file}`, import.meta.url));
+  const url = `data:text/javascript;base64,${code.toString('base64')}`;
+  return (await import(url)).default;
+}
+const apexEsm = await importDist('apex.es.js');
+const apexEsmMin = await importDist('apex.es.min.js');
 
 const LANGUAGE = 'apex';
 const markupDir = new URL(`./markup/${LANGUAGE}/`, import.meta.url);
@@ -41,6 +59,58 @@ describe('Package', () => {
     const main = require(`../${pkg.main}`);
     assert.equal(typeof main, 'function');
     assert.equal(main.default, main);
+  });
+});
+
+describe('Banner', () => {
+  // Projects that use this package read the Highlight.js version in the first line.
+  for (const file of [
+    'apex.cjs',
+    'apex.es.js',
+    'apex.es.min.js',
+    'apex.js',
+    'apex.min.js'
+  ]) {
+    it(`names the Highlight.js version in dist/${file}`, async () => {
+      const { version } = JSON.parse(
+        await read(
+          '../node_modules/@highlightjs/cdn-assets/package.json',
+          import.meta.url
+        )
+      );
+      const [firstLine] = (
+        await read(`../dist/${file}`, import.meta.url)
+      ).split('\n');
+      assert.equal(
+        firstLine,
+        `/*! \`apex\` grammar compiled for Highlight.js ${version} */`
+      );
+    });
+  }
+});
+
+describe('Strict mode', () => {
+  // ES modules are always strict. The other files need the directive, and it works
+  // only as the first statement, after comments.
+  const FIRST_STATEMENT =
+    /^(?:\s|\/\*[^*]*\*+(?:[^/*][^*]*\*+)*\/|\/\/[^\n]*\n)*"use strict";/;
+
+  for (const file of ['apex.cjs', 'apex.js']) {
+    it(`is on in dist/${file}`, async () => {
+      assert.match(
+        await read(`../dist/${file}`, import.meta.url),
+        FIRST_STATEMENT
+      );
+    });
+  }
+
+  // The minified file is the same as the Highlight.js CDN build, which puts the
+  // directive inside the function that holds the grammar.
+  it('is on for the grammar in dist/apex.min.js', async () => {
+    assert.match(
+      await read('../dist/apex.min.js', import.meta.url),
+      /\(\(\)=>\{"use strict";return /
+    );
   });
 });
 

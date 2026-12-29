@@ -6,7 +6,7 @@ Website: https://developer.salesforce.com/
 */
 
 /** @type LanguageFn */
-export default function (hljs) {
+export default function hljsApex(hljs) {
   const regex = hljs.regex;
 
   /* ---------------------------------------------------------------- LISTS */

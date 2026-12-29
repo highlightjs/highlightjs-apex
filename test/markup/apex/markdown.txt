@@ -1,0 +1,26 @@
+/**
+ * # Heading
+ * ## Second heading
+ * This is **bold**, __also bold__, *italic*, _italic_, and ~~removed~~.
+ * - first item
+ * * second item
+ * + third item
+ * 1. numbered item
+ * > quote
+ * | Name | Value |
+ * |------|-------|
+ * Use `insert` for this.
+ * ```apex
+ * Account acct = new Account();
+ * ```
+ * [docs](https://example.com/a_b?x=1) and ![image](images/a.png)
+ * <https://example.com>
+ * ---
+ */
+Integer first = 1;
+
+/** An open ` backtick, an open [ bracket, don't, 5 * 3, and ** stars */
+Integer second = 2;
+
+// **bold**, `code`, and [link](https://example.com)
+Integer third = 3;
