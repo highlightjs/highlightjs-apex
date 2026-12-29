@@ -24,3 +24,26 @@ Integer second = 2;
 
 // **bold**, `code`, and [link](https://example.com)
 Integer third = 3;
+
+/**
+ * Creates an account.
+ *
+ * @example
+ * ```apex
+ * Account acct = new Account(Name = 'Acme');
+ * insert acct;
+ * ```
+ */
+public void create(String name) {}
+
+/**
+ * {@code
+ * ```
+ * run(a);
+ * ```}
+ * @example
+ *```java
+ * insert b;
+ *  ```
+ * ``` */
+Integer fourth = 4;
