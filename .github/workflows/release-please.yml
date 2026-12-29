@@ -30,11 +30,6 @@ jobs:
   release-please:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    # For the default token, which is used if the secret does not exist
-    permissions:
-      contents: write
-      pull-requests: write
-      issues: write
     outputs:
       release_created: ${{ steps.release.outputs.release_created }}
       sha: ${{ steps.release.outputs.sha }}
@@ -43,9 +38,10 @@ jobs:
         id: release
         uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
         with:
-          # A personal access token, so that the checks of the release pull request
-          # start without approval.
-          token: ${{ secrets.RELEASE_PLEASE_TOKEN || github.token }}
+          # A personal access token with read and write access to Contents, Pull requests,
+          # and Issues. CI does not run on a pull request that the default GITHUB_TOKEN
+          # opens, so there is no fallback: when the secret is missing, this step fails.
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN }}
 
   # The dependencies are installed and run here, in a job that cannot publish. The
   # build and test steps are the same as in ci.yml.
