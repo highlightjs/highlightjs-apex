@@ -1,0 +1,1 @@
+node scripts/lint-commit-msg.cjs "$1"
