@@ -5,6 +5,8 @@ import vm from 'node:vm';
 import hljsCore from '@highlightjs/cdn-assets/es/core.min.js';
 
 import apexSource from '../src/languages/apex.js';
+import apexEsm from '../dist/apex.es.js';
+import apexEsmMin from '../dist/apex.es.min.js';
 import { paint, parseTheme } from './lib/theme.js';
 
 // The tests use the same Highlight.js package that this package ships.
@@ -26,16 +28,6 @@ for (const file of await readdir(languageDir)) {
 
 const require = createRequire(import.meta.url);
 const apexCjs = require('../dist/apex.cjs');
-
-// The ES modules in dist/ have no package.json with "type": "module", so Node
-// gives a warning when it imports them by path. A data: URL is always an ES module.
-async function importDist(file) {
-  const code = await readFile(new URL(`../dist/${file}`, import.meta.url));
-  const url = `data:text/javascript;base64,${code.toString('base64')}`;
-  return (await import(url)).default;
-}
-const apexEsm = await importDist('apex.es.js');
-const apexEsmMin = await importDist('apex.es.min.js');
 
 const LANGUAGE = 'apex';
 const markupDir = new URL(`./markup/${LANGUAGE}/`, import.meta.url);
@@ -59,6 +51,13 @@ describe('Package', () => {
     const main = require(`../${pkg.main}`);
     assert.equal(typeof main, 'function');
     assert.equal(main.default, main);
+  });
+
+  // Node.js finds this package by its own name with the "exports" in package.json.
+  it('loads the built files with import and with require()', async () => {
+    const { default: imported } = await import('highlightjs-apex');
+    assert.equal(imported, apexEsm);
+    assert.equal(require('highlightjs-apex'), apexCjs);
   });
 });
 
