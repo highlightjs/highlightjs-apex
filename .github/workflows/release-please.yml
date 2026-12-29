@@ -45,7 +45,7 @@ jobs:
           token: ${{ secrets.RELEASE_PLEASE_TOKEN || github.token }}
 
   # The dependencies are installed and run here, in a job that cannot publish. The
-  # steps are the same as in ci.yml.
+  # build and test steps are the same as in ci.yml.
   verify:
     needs: release-please
     if: ${{ needs.release-please.outputs.release_created == 'true' }}

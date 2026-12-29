@@ -1,6 +1,4 @@
-# Build and test checks. Runs on a push to main, on a pull request, and by hand.
-# This workflow does not run the Prettier check. To run it, type
-# `npm run prettier:verify`.
+# Build, test, and format checks. Runs on a push to main, on a pull request, and by hand.
 name: CI
 
 on:
@@ -39,6 +37,9 @@ jobs:
 
       - name: 'Install npm dependencies'
         run: npm ci
+
+      - name: 'Check the format'
+        run: npm run prettier:verify
 
       # `npm test` builds dist/ first, then runs the markup and detection tests
       # against the source file and every built file.

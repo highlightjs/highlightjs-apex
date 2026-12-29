@@ -17,3 +17,4 @@ demo/*.cls
 demo/*.css
 *.soql
 *.png
+*.min.js
