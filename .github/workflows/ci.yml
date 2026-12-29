@@ -21,8 +21,9 @@ concurrency:
 
 jobs:
   test:
-    # The release pull request changes only the version and the changelog.
-    if: ${{ !startsWith(github.head_ref, 'release-please--') }}
+    # The release pull request changes only the version and the changelog. A fork
+    # can use the same branch name, so the branch must be in this repository.
+    if: ${{ !(startsWith(github.head_ref, 'release-please--') && github.event.pull_request.head.repo.full_name == github.repository) }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -62,7 +63,7 @@ jobs:
   # tools/build.js. If the job fails after an update of rollup.config.mjs, rollup,
   # or terser, compare the terser options with tools/build_config.js there.
   extra-build:
-    if: ${{ !startsWith(github.head_ref, 'release-please--') }}
+    if: ${{ !(startsWith(github.head_ref, 'release-please--') && github.event.pull_request.head.repo.full_name == github.repository) }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
