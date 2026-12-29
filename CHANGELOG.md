@@ -1,5 +1,47 @@
 # Changelog
 
+## [1.68.5](https://github.com/highlightjs/highlightjs-apex/compare/v1.68.4...v1.68.5) (2026-12-29)
+
+
+### Bug Fixes
+
+* **package:** Load the built ES module with import ([#168](https://github.com/highlightjs/highlightjs-apex/issues/168)) ([3283cb8](https://github.com/highlightjs/highlightjs-apex/commit/3283cb8e9975dfbb953457c15535fee03ede0944))
+
+
+### Miscellaneous Chores
+
+* **developer:** Show an error that stops the grammar from loading ([6391a21](https://github.com/highlightjs/highlightjs-apex/commit/6391a21dd6bef6b9a88abdf5b0469d2547a339f2))
+* **gitattributes:** Name the tool that makes the dist files ([6391a21](https://github.com/highlightjs/highlightjs-apex/commit/6391a21dd6bef6b9a88abdf5b0469d2547a339f2))
+* **husky:** Check commit messages and format staged files ([#170](https://github.com/highlightjs/highlightjs-apex/issues/170)) ([6391a21](https://github.com/highlightjs/highlightjs-apex/commit/6391a21dd6bef6b9a88abdf5b0469d2547a339f2))
+* **npm:** Remove a settings file that has only a comment ([6391a21](https://github.com/highlightjs/highlightjs-apex/commit/6391a21dd6bef6b9a88abdf5b0469d2547a339f2))
+* **prettier:** Check the format of all files ([6391a21](https://github.com/highlightjs/highlightjs-apex/commit/6391a21dd6bef6b9a88abdf5b0469d2547a339f2))
+* **prettier:** Use the shared style and sort package.json ([#171](https://github.com/highlightjs/highlightjs-apex/issues/171)) ([18ac696](https://github.com/highlightjs/highlightjs-apex/commit/18ac6965afd6cda06780a75bf4b37adbd39f511c))
+* **release-please:** Keep the release pull request current ([6391a21](https://github.com/highlightjs/highlightjs-apex/commit/6391a21dd6bef6b9a88abdf5b0469d2547a339f2))
+* **release-please:** Remove a setting that repeats the default ([6391a21](https://github.com/highlightjs/highlightjs-apex/commit/6391a21dd6bef6b9a88abdf5b0469d2547a339f2))
+
+
+### Styles
+
+* **prettier:** Format all files with the new settings ([18ac696](https://github.com/highlightjs/highlightjs-apex/commit/18ac6965afd6cda06780a75bf4b37adbd39f511c))
+
+
+### Tests
+
+* **mocha:** Fail when a test leaves a global variable ([6391a21](https://github.com/highlightjs/highlightjs-apex/commit/6391a21dd6bef6b9a88abdf5b0469d2547a339f2))
+
+
+### Continuous Integration
+
+* **codeql:** Pin the checkout action to a commit ([6391a21](https://github.com/highlightjs/highlightjs-apex/commit/6391a21dd6bef6b9a88abdf5b0469d2547a339f2))
+* **codeql:** Scan the workflows and all pull requests ([6391a21](https://github.com/highlightjs/highlightjs-apex/commit/6391a21dd6bef6b9a88abdf5b0469d2547a339f2))
+* **dependabot:** Keep the lowest version of the Highlight.js assets ([6391a21](https://github.com/highlightjs/highlightjs-apex/commit/6391a21dd6bef6b9a88abdf5b0469d2547a339f2))
+* **dependabot:** Offer only the updates that this version can use ([6391a21](https://github.com/highlightjs/highlightjs-apex/commit/6391a21dd6bef6b9a88abdf5b0469d2547a339f2))
+* **dist:** Accept a beta version of Highlight.js in the dist check ([6391a21](https://github.com/highlightjs/highlightjs-apex/commit/6391a21dd6bef6b9a88abdf5b0469d2547a339f2))
+* **github-actions:** Run the tests for a fork with a release branch name ([6391a21](https://github.com/highlightjs/highlightjs-apex/commit/6391a21dd6bef6b9a88abdf5b0469d2547a339f2))
+* **node:** Run the workflows with Node.js 26 ([6391a21](https://github.com/highlightjs/highlightjs-apex/commit/6391a21dd6bef6b9a88abdf5b0469d2547a339f2))
+* **release-please:** Stage each release on npm ([6391a21](https://github.com/highlightjs/highlightjs-apex/commit/6391a21dd6bef6b9a88abdf5b0469d2547a339f2))
+* **release-please:** Stop when the release token is missing ([6391a21](https://github.com/highlightjs/highlightjs-apex/commit/6391a21dd6bef6b9a88abdf5b0469d2547a339f2))
+
 ## [1.68.4](https://github.com/highlightjs/highlightjs-apex/compare/v1.68.3...v1.68.4) (2026-12-29)
 
 
