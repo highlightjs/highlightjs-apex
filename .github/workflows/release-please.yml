@@ -77,7 +77,7 @@ jobs:
 
       # -I ignores the line that names the Highlight.js version.
       - name: 'Check that dist/ matches the source'
-        run: git diff --exit-code -I'compiled for Highlight\.js [0-9.]* \*/$' -- dist/
+        run: git diff --exit-code -I'compiled for Highlight\.js [^ ]* \*/$' -- dist/
 
   # This job publishes the committed files. It installs no dependencies and runs no
   # package scripts, so no other code can use the npm identity.

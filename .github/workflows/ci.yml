@@ -51,7 +51,7 @@ jobs:
       # repository. They must match the source. -I ignores the line that names the
       # Highlight.js version.
       - name: 'Check that dist/ matches the source'
-        run: git diff --exit-code -I'compiled for Highlight\.js [0-9.]* \*/$' -- dist/
+        run: git diff --exit-code -I'compiled for Highlight\.js [^ ]* \*/$' -- dist/
 
   # The minified files in dist/ must be the same as the files of the Highlight.js
   # CDN build, as in the highlightjs/highlightjs-grammar-template repository. This
@@ -91,4 +91,4 @@ jobs:
         run: node tools/build.js -t cdn
 
       - name: 'Check that the minified files match the CDN build'
-        run: git -C extra/highlightjs-apex diff --exit-code -I'compiled for Highlight\.js [0-9.]* \*/$' -- dist/apex.min.js dist/apex.es.min.js
+        run: git -C extra/highlightjs-apex diff --exit-code -I'compiled for Highlight\.js [^ ]* \*/$' -- dist/apex.min.js dist/apex.es.min.js
