@@ -96,7 +96,7 @@ Common JS:
 
 ```html
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlightjs-apex/src/themes/monokai-apex.css" />
-<script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release/build/highlight.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11/build/highlight.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/highlightjs-apex/dist/apex.min.js"></script>
 <script>
 	hljs.highlightAll();
@@ -108,7 +108,7 @@ ES6 Modules:
 ```html
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlightjs-apex/src/themes/monokai-apex.css" />
 <script type="module">
-	import hljs from 'https://cdn.jsdelivr.net/gh/highlightjs/cdn-release/build/es/highlight.min.js';
+	import hljs from 'https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11/build/es/highlight.min.js';
 	import hljsApex from 'https://cdn.jsdelivr.net/npm/highlightjs-apex/dist/apex.es.min.js';
 
 	hljs.registerLanguage('apex', hljsApex);
@@ -124,7 +124,7 @@ Common JS:
 
 ```html
 <link rel="stylesheet" href="https://unpkg.com/highlightjs-apex/src/themes/monokai-apex.css" />
-<script src="https://unpkg.com/@highlightjs/cdn-assets/highlight.min.js"></script>
+<script src="https://unpkg.com/@highlightjs/cdn-assets@11/highlight.min.js"></script>
 <script src="https://unpkg.com/highlightjs-apex/dist/apex.min.js"></script>
 <script>
 	hljs.highlightAll();
@@ -136,7 +136,7 @@ ES6 Modules:
 ```html
 <link rel="stylesheet" href="https://unpkg.com/highlightjs-apex/src/themes/monokai-apex.css" />
 <script type="module">
-	import hljs from 'https://unpkg.com/@highlightjs/cdn-assets/es/highlight.min.js';
+	import hljs from 'https://unpkg.com/@highlightjs/cdn-assets@11/es/highlight.min.js';
 	import hljsApex from 'https://unpkg.com/highlightjs-apex/dist/apex.es.min.js';
 
 	hljs.registerLanguage('apex', hljsApex);
@@ -197,16 +197,6 @@ var html = hljs.highlight('Account acct = new Account();', { language: 'apex' })
 There are many styles to choose from at [https://highlightjs.org/demo](https://highlightjs.org/demo). They can be downloaded from [the GitHub repository](https://github.com/highlightjs/highlight.js/tree/main/src/themes) and referenced from unpkg.com (see sample html above).
 A great stylesheet for Apex is in this repo in the [themes folder](https://github.com/highlightjs/highlightjs-apex/tree/main/src/themes).
 
-## Preview
-
-To see how the grammar highlights your code, start a web server in this folder:
-
-```bash
-npm run preview
-```
-
-Then open <http://localhost:8080/tools/developer.html>. The page shows the highlighted code, the scope of each part, and the HTML. You can select a sample file, a theme, and the grammar: the source file, the built file, or the published version. Use the published version to compare the colors before and after a change. The page always uses the language in the **Language** list, and does not detect the language.
-
 ## Files in `dist`
 
 | File                  | Use                                                        |
@@ -217,7 +207,70 @@ Then open <http://localhost:8080/tools/developer.html>. The page shows the highl
 | `dist/apex.es.js`     | ES module build, not minified                              |
 | `dist/apex.cjs`       | CommonJS build, which `require('highlightjs-apex')` loads  |
 
-`npm run build:all` makes all 5 files. See [CONTRIBUTING.md](/CONTRIBUTING.md) for the other build commands.
+`npm run build` makes all 5 files. The first line of each file names the Highlight.js version that it was built with.
+
+## Work on this repository
+
+### Set up
+
+You need Node.js (the version in `.node-version`) and, for the preview, Python 3. We recommend nvm to manage more than one Node.js version.
+
+```bash
+git clone https://github.com/highlightjs/highlightjs-apex.git
+cd highlightjs-apex
+npm install
+```
+
+The build and the tests use only the npm dependencies. You do not need a copy of the [Highlight.js](https://github.com/highlightjs/highlight.js) repository.
+
+### Build
+
+```bash
+npm run build
+```
+
+This uses Rollup and terser (`rollup.config.mjs`) to make the 5 files in `dist` from `src/languages/apex.js`. The 2 minified files are the same as the files that the Highlight.js CDN build makes, and the `extra-build` CI job checks this. The files are committed, and CI checks that they match the source. After a change to the grammar, build them again and commit them.
+
+### Test
+
+```bash
+npm test
+```
+
+The command builds `dist` first. The files in `test/markup/apex` hold the samples and the expected HTML. After a change to the grammar, write the expected HTML again, then read each change in it before you commit:
+
+```bash
+npm run test:update
+```
+
+The color tests in `test/index.js` read `src/themes/monokai-apex.css`. They check that each kind of word gets the correct color in that theme.
+
+### Preview
+
+To see how the grammar highlights your code, start a web server in this folder:
+
+```bash
+npm run preview
+```
+
+The command prints the address of the developer page, <http://localhost:8080/tools/developer.html>. Click it in your terminal, or open it in a browser. The page shows the highlighted code, the scope of each part, and the HTML. You can select a sample file, a theme, and the grammar: the source file, the built file, or the published version. The themes come from `src/themes`, `src/styles`, and the installed `@highlightjs/cdn-assets` package. Use the published version to compare the colors before and after a change. The page always uses the language in the **Language** list, and does not detect the language.
+
+### Format
+
+CI runs the first command. The second command fixes the format.
+
+```bash
+npm run prettier:verify
+npm run prettier
+```
+
+### Preview the next release
+
+This shows the release pull request that Release Please would make. It changes nothing. It needs a GitHub token in `GITHUB_TOKEN`.
+
+```bash
+npm run release:preview
+```
 
 ## License
 
