@@ -129,46 +129,46 @@
 
 		<script type="module">
 			// Highlight.js and its themes come from the installed package, so they have the same version.
-			import hljs from '../node_modules/@highlightjs/cdn-assets/es/highlight.min.js';
+			import hljs from "../node_modules/@highlightjs/cdn-assets/es/highlight.min.js";
 
-			const CDN_ASSETS = '../node_modules/@highlightjs/cdn-assets/';
+			const CDN_ASSETS = "../node_modules/@highlightjs/cdn-assets/";
 
 			// Gets the names in a folder. A name that ends with `/` is a subfolder. This reads the folder
 			// listing of `npm run preview` (Python http.server), so there is no list to update by hand.
 			async function readFolder(folder) {
 				const response = await fetch(folder);
 				if (!response.ok) return [];
-				const listing = new DOMParser().parseFromString(await response.text(), 'text/html');
-				return [...listing.querySelectorAll('a')].map((link) => link.getAttribute('href'));
+				const listing = new DOMParser().parseFromString(await response.text(), "text/html");
+				return [...listing.querySelectorAll("a")].map((link) => link.getAttribute("href"));
 			}
 
 			// Gets the path of each file in a folder and its subfolders.
-			async function listFiles(folder, prefix = '') {
-				const files = await Promise.all((await readFolder(folder + prefix)).map((name) => (name.endsWith('/') ? listFiles(folder, prefix + name) : [prefix + name])));
+			async function listFiles(folder, prefix = "") {
+				const files = await Promise.all((await readFolder(folder + prefix)).map((name) => (name.endsWith("/") ? listFiles(folder, prefix + name) : [prefix + name])));
 				return files.flat().sort();
 			}
 
 			// Version 12 of Highlight.js renames the styles folder to themes, so use the one that exists.
 			const assets = await readFolder(CDN_ASSETS);
-			const CDN_THEMES = CDN_ASSETS + (assets.includes('themes/') ? 'themes/' : 'styles/');
+			const CDN_THEMES = CDN_ASSETS + (assets.includes("themes/") ? "themes/" : "styles/");
 
 			const KEYS = {
-				code: 'apex-dev-source',
-				language: 'apex-dev-language',
-				theme: 'apex-dev-theme',
-				grammar: 'apex-dev-grammar',
-				structure: 'apex-dev-structure'
+				code: "apex-dev-source",
+				language: "apex-dev-language",
+				theme: "apex-dev-theme",
+				grammar: "apex-dev-grammar",
+				structure: "apex-dev-structure"
 			};
 
 			const $ = (id) => document.getElementById(id);
-			const editor = $('editor');
-			const source = $('source');
-			const languageSelect = $('language');
-			const themeSelect = $('theme-picker');
-			const grammarSelect = $('grammar');
-			const errorBox = $('error');
-			const codeBlock = editor.querySelector('pre code');
-			const markup = editor.querySelector('pre output');
+			const editor = $("editor");
+			const source = $("source");
+			const languageSelect = $("language");
+			const themeSelect = $("theme-picker");
+			const grammarSelect = $("grammar");
+			const errorBox = $("error");
+			const codeBlock = editor.querySelector("pre code");
+			const markup = editor.querySelector("pre output");
 
 			// Debug mode makes Highlight.js throw grammar errors instead of hiding them. It must be on
 			// before the grammar is registered, because Highlight.js runs the grammar function then.
@@ -178,21 +178,21 @@
 			// register the grammar themselves, so they need a global hljs, the same as on a real web page.
 			// Use the published version to see what a change to the grammar does to the colors.
 			const SCRIPTS = {
-				dist: '../dist/apex.min.js?' + Date.now(),
-				npm: 'https://cdn.jsdelivr.net/npm/highlightjs-apex/dist/apex.min.js'
+				dist: "../dist/apex.min.js?" + Date.now(),
+				npm: "https://cdn.jsdelivr.net/npm/highlightjs-apex/dist/apex.min.js"
 			};
-			const grammar = new URLSearchParams(location.search).get('grammar') || localStorage.getItem(KEYS.grammar);
-			grammarSelect.value = grammar in SCRIPTS ? grammar : 'src';
+			const grammar = new URLSearchParams(location.search).get("grammar") || localStorage.getItem(KEYS.grammar);
+			grammarSelect.value = grammar in SCRIPTS ? grammar : "src";
 			// update() shows this error again each time, because the page cannot work without the grammar.
-			let loadError = '';
+			let loadError = "";
 			try {
-				if (grammarSelect.value === 'src') {
-					const { default: apex } = await import('../src/languages/apex.js?' + Date.now());
-					hljs.registerLanguage('apex', apex);
+				if (grammarSelect.value === "src") {
+					const { default: apex } = await import("../src/languages/apex.js?" + Date.now());
+					hljs.registerLanguage("apex", apex);
 				} else {
 					window.hljs = hljs;
 					await new Promise((resolve, reject) => {
-						const script = document.createElement('script');
+						const script = document.createElement("script");
 						script.src = SCRIPTS[grammarSelect.value];
 						script.onload = resolve;
 						script.onerror = () => reject(new Error(`Could not load ${script.src}`));
@@ -208,25 +208,25 @@
 				languageSelect.append(new Option(name, name));
 			}
 			// The theme of this repository, which is also the first stylesheet of the page
-			const APEX_THEME = 'monokai-apex';
+			const APEX_THEME = "monokai-apex";
 
 			function addThemes(label, themes) {
-				const group = document.createElement('optgroup');
+				const group = document.createElement("optgroup");
 				group.label = label;
 				group.append(...themes.map(([name, href]) => new Option(name, href)));
 				themeSelect.append(group);
 			}
 
-			const [themeFiles, styleFiles, builtInFiles] = await Promise.all([listFiles('../src/themes/'), listFiles('../src/styles/'), listFiles(CDN_THEMES)]);
+			const [themeFiles, styleFiles, builtInFiles] = await Promise.all([listFiles("../src/themes/"), listFiles("../src/styles/"), listFiles(CDN_THEMES)]);
 			// A file in src/styles with the same name as a theme only imports that theme, so skip it.
-			const repoFiles = [...themeFiles.map((file) => ['../src/themes/', file]), ...styleFiles.filter((file) => !themeFiles.includes(file)).map((file) => ['../src/styles/', file])];
+			const repoFiles = [...themeFiles.map((file) => ["../src/themes/", file]), ...styleFiles.filter((file) => !themeFiles.includes(file)).map((file) => ["../src/styles/", file])];
 			addThemes(
-				'This repository',
-				repoFiles.filter(([, file]) => file.endsWith('.css')).map(([folder, file]) => [file.replace(/\.css$/, ''), folder + file])
+				"This repository",
+				repoFiles.filter(([, file]) => file.endsWith(".css")).map(([folder, file]) => [file.replace(/\.css$/, ""), folder + file])
 			);
 			addThemes(
-				'Highlight.js',
-				builtInFiles.filter((file) => file.endsWith('.min.css')).map((file) => [file.replace(/\.min\.css$/, ''), CDN_THEMES + file])
+				"Highlight.js",
+				builtInFiles.filter((file) => file.endsWith(".min.css")).map((file) => [file.replace(/\.min\.css$/, ""), CDN_THEMES + file])
 			);
 
 			// The option text is the theme name, and the option value is the path of its file.
@@ -238,7 +238,7 @@
 
 			function setTheme(href) {
 				// The value comes from the page, so encode it before it becomes an address.
-				$('theme').href = encodeURI(href);
+				$("theme").href = encodeURI(href);
 			}
 
 			function themeName() {
@@ -269,12 +269,12 @@
 				const time = performance.now() - start;
 
 				codeBlock.innerHTML = result.value;
-				for (const span of codeBlock.querySelectorAll('span')) {
-					span.dataset.klass = span.className.replace(/hljs-/g, '');
+				for (const span of codeBlock.querySelectorAll("span")) {
+					span.dataset.klass = span.className.replace(/hljs-/g, "");
 				}
 
-				$('rendering-stats').textContent = result.illegal ? `${result.language}, illegal` : result.language;
-				$('rendering-time').textContent = time.toFixed(2);
+				$("rendering-stats").textContent = result.illegal ? `${result.language}, illegal` : result.language;
+				$("rendering-time").textContent = time.toFixed(2);
 				markup.textContent = result.value;
 				saveSettings();
 			}
@@ -292,51 +292,51 @@
 				const sample = await fetchText(`../demo/${name}`);
 				if (sample === null) return;
 				source.value = sample;
-				languageSelect.value = 'apex';
+				languageSelect.value = "apex";
 				update();
 			}
 
-			$('update-highlighting').addEventListener('click', update);
-			languageSelect.addEventListener('change', update);
-			$('sample').addEventListener('change', (event) => {
+			$("update-highlighting").addEventListener("click", update);
+			languageSelect.addEventListener("change", update);
+			$("sample").addEventListener("change", (event) => {
 				if (event.target.value) loadSample(event.target.value);
 			});
-			source.addEventListener('keydown', (event) => {
-				if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
+			source.addEventListener("keydown", (event) => {
+				if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
 					event.preventDefault();
 					update();
 				}
 			});
-			themeSelect.addEventListener('change', () => {
+			themeSelect.addEventListener("change", () => {
 				setTheme(themeSelect.value);
 				localStorage.setItem(KEYS.theme, themeName());
 			});
-			grammarSelect.addEventListener('change', () => {
+			grammarSelect.addEventListener("change", () => {
 				saveSettings();
 				const url = new URL(location.href);
-				url.searchParams.delete('grammar');
+				url.searchParams.delete("grammar");
 				location.href = url.href;
 			});
-			$('show-structure').addEventListener('click', () => {
-				editor.classList.toggle('visible-structure');
-				localStorage.setItem(KEYS.structure, editor.classList.contains('visible-structure'));
+			$("show-structure").addEventListener("click", () => {
+				editor.classList.toggle("visible-structure");
+				localStorage.setItem(KEYS.structure, editor.classList.contains("visible-structure"));
 			});
 
 			// Restore the last session, or start with a sample.
 			const theme = localStorage.getItem(KEYS.theme);
 			if (!selectTheme(theme)) selectTheme(APEX_THEME);
 			if (themeSelect.value) setTheme(themeSelect.value);
-			if (localStorage.getItem(KEYS.structure) === 'true') {
-				editor.classList.add('visible-structure');
+			if (localStorage.getItem(KEYS.structure) === "true") {
+				editor.classList.add("visible-structure");
 			}
 			const savedCode = localStorage.getItem(KEYS.code);
 			if (savedCode) {
 				source.value = savedCode;
 				const savedLanguage = localStorage.getItem(KEYS.language);
-				languageSelect.value = hljs.getLanguage(savedLanguage) ? savedLanguage : 'apex';
+				languageSelect.value = hljs.getLanguage(savedLanguage) ? savedLanguage : "apex";
 				update();
 			} else {
-				await loadSample('samplecode.cls');
+				await loadSample("samplecode.cls");
 			}
 		</script>
 	</body>

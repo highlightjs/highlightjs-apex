@@ -51,7 +51,7 @@ Highlight.js 12 will remove language auto-detection. `highlightAuto` will no lon
 If every block without a language on your page is Apex, set the language before you highlight:
 
 ```js
-document.querySelectorAll('pre:not([class]) > code:not([class])').forEach((block) => block.classList.add('language-apex'));
+document.querySelectorAll("pre:not([class]) > code:not([class])").forEach((block) => block.classList.add("language-apex"));
 hljs.highlightAll();
 ```
 
@@ -70,7 +70,7 @@ For more details see [Highlight.js main page](https://github.com/highlightjs/hig
 <script type="text/javascript" src="/path/to/highlight.min.js"></script>
 <script type="text/javascript" src="/path/to/apex.min.js"></script>
 <script type="text/javascript">
-	hljs.highlightAll();
+  hljs.highlightAll();
 </script>
 ```
 
@@ -99,7 +99,7 @@ Common JS:
 <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11/build/highlight.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/highlightjs-apex/dist/apex.min.js"></script>
 <script>
-	hljs.highlightAll();
+  hljs.highlightAll();
 </script>
 ```
 
@@ -108,11 +108,11 @@ ES6 Modules:
 ```html
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlightjs-apex/src/themes/monokai-apex.css" />
 <script type="module">
-	import hljs from 'https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11/build/es/highlight.min.js';
-	import hljsApex from 'https://cdn.jsdelivr.net/npm/highlightjs-apex/dist/apex.es.min.js';
+  import hljs from "https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11/build/es/highlight.min.js";
+  import hljsApex from "https://cdn.jsdelivr.net/npm/highlightjs-apex/dist/apex.es.min.js";
 
-	hljs.registerLanguage('apex', hljsApex);
-	hljs.highlightAll();
+  hljs.registerLanguage("apex", hljsApex);
+  hljs.highlightAll();
 </script>
 ```
 
@@ -127,7 +127,7 @@ Common JS:
 <script src="https://unpkg.com/@highlightjs/cdn-assets@11/highlight.min.js"></script>
 <script src="https://unpkg.com/highlightjs-apex/dist/apex.min.js"></script>
 <script>
-	hljs.highlightAll();
+  hljs.highlightAll();
 </script>
 ```
 
@@ -136,11 +136,11 @@ ES6 Modules:
 ```html
 <link rel="stylesheet" href="https://unpkg.com/highlightjs-apex/src/themes/monokai-apex.css" />
 <script type="module">
-	import hljs from 'https://unpkg.com/@highlightjs/cdn-assets@11/es/highlight.min.js';
-	import hljsApex from 'https://unpkg.com/highlightjs-apex/dist/apex.es.min.js';
+  import hljs from "https://unpkg.com/@highlightjs/cdn-assets@11/es/highlight.min.js";
+  import hljsApex from "https://unpkg.com/highlightjs-apex/dist/apex.es.min.js";
 
-	hljs.registerLanguage('apex', hljsApex);
-	hljs.highlightAll();
+  hljs.registerLanguage("apex", hljsApex);
+  hljs.highlightAll();
 </script>
 ```
 
@@ -162,10 +162,10 @@ CommonJS:
 
 ```javascript
 // load the library and ALL core languages
-var hljs = require('highlight.js');
-var hljsApex = require('highlightjs-apex');
+var hljs = require("highlight.js");
+var hljsApex = require("highlightjs-apex");
 
-hljs.registerLanguage('apex', hljsApex);
+hljs.registerLanguage("apex", hljsApex);
 hljs.highlightAll();
 ```
 
@@ -173,10 +173,10 @@ ESM:
 
 ```javascript
 // load the library and ALL core languages
-import hljs from 'highlight.js';
-import hljsApex from 'highlightjs-apex';
+import hljs from "highlight.js";
+import hljsApex from "highlightjs-apex";
 
-hljs.registerLanguage('apex', hljsApex);
+hljs.registerLanguage("apex", hljsApex);
 hljs.highlightAll();
 ```
 
@@ -185,11 +185,11 @@ hljs.highlightAll();
 `highlightAll` needs a web page. On a server, use `highlight` to get the HTML:
 
 ```javascript
-var hljs = require('highlight.js');
-var hljsApex = require('highlightjs-apex');
+var hljs = require("highlight.js");
+var hljsApex = require("highlightjs-apex");
 
-hljs.registerLanguage('apex', hljsApex);
-var html = hljs.highlight('Account acct = new Account();', { language: 'apex' }).value;
+hljs.registerLanguage("apex", hljsApex);
+var html = hljs.highlight("Account acct = new Account();", { language: "apex" }).value;
 ```
 
 ### Styles

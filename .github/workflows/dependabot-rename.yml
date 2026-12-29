@@ -13,11 +13,11 @@ jobs:
     timeout-minutes: 5
     if: ${{ github.actor == 'dependabot[bot]' }}
     steps:
-      - name: 'Fetch Dependabot metadata'
+      - name: "Fetch Dependabot metadata"
         id: dependabot-fetch
         uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
 
-      - name: 'Split title and update'
+      - name: "Split title and update"
         if: ${{ ! contains(github.event.pull_request.title, '):' ) && contains(github.event.pull_request.title, ':') }}
         # Text from the pull request goes into variables, not into the script.
         env:
