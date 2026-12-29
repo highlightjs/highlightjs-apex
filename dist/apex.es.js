@@ -828,6 +828,14 @@ function hljsApex(hljs) {
     relevance: 0
   };
 
+  // A line that starts with `* ```` opens or closes a code fence of Markdown.
+  // It is not Apex code. It stops before the end of the comment or of `{@code`.
+  const DOC_FENCE = {
+    scope: 'comment',
+    match: /^[ \t]*\*[ \t]*```(?:(?!\*\/)[^\n}])*/,
+    relevance: 0
+  };
+
   // `{@code ...}` and `@example` get their contents below, after APEX_PARTS.
   // The scope lets a theme show this code in the same colors as other Apex.
   const DOC_CODE = {
@@ -849,6 +857,7 @@ function hljsApex(hljs) {
     excludeEnd: true,
     subLanguage: 'xml',
     contains: [
+      DOC_FENCE,
       COMMENT_LEADER,
       {
         // a tag of your own, such as `@custom`, at the start of a line
@@ -962,6 +971,7 @@ function hljsApex(hljs) {
   const COMMENT_BLOCK = hljs.COMMENT(/\/\*/, /\*\//, {
     contains: [
       SPACES,
+      DOC_FENCE,
       ...DOC_BRACE_TAGS,
       {
         // `@example`, alone on its line, with code below it. If `{@code` is on
@@ -1515,6 +1525,7 @@ function hljsApex(hljs) {
     relevance: 0
   };
   DOC_CODE.contains = [
+    DOC_FENCE,
     COMMENT_LEADER,
     ...DOC_BRACE_TAGS,
     {

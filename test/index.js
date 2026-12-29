@@ -668,6 +668,8 @@ describe('Apex speed', () => {
     'open brackets in a comment': `/* ${'['.repeat(LENGTH)} */`,
     'open brackets and open comments in code in a comment': `/** {@code ${'[/*'.repeat(LENGTH)} */`,
     digits: '1'.repeat(LENGTH),
+    'code fences in a comment': `/**${'\n * ```apex'.repeat(LENGTH / 5)} */`,
+    'code fences in the code of a comment': `/** @example${'\n * ```'.repeat(LENGTH / 5)} */`,
     'blank lines': `return;${'\n'.repeat(LENGTH * 2)}return;`,
     'letters in an annotation': `@Foo(${'a'.repeat(LENGTH)})`
   };

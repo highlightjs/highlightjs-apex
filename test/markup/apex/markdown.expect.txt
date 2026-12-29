@@ -10,9 +10,9 @@
  * | Name | Value |
  * |------|-------|
  * Use <span class="hljs-string">`insert`</span> for this.
- * ```apex
+<span class="hljs-comment"> * ```apex</span>
  * Account acct = new Account();
- * ```
+<span class="hljs-comment"> * ```</span>
  * [<span class="hljs-string">docs</span>](<span class="hljs-link">https://example.com/a_b?x=1</span>) and ![<span class="hljs-string">image</span>](<span class="hljs-link">images/a.png</span>)
  * &lt;<span class="hljs-link">https://example.com</span>&gt;
  * ---
@@ -24,3 +24,26 @@
 
 <span class="hljs-comment">// **bold**, `code`, and [link](https://example.com)</span>
 <span class="hljs-type">Integer</span> <span class="hljs-variable">third</span> <span class="hljs-operator">=</span> <span class="hljs-number">3</span><span class="hljs-punctuation">;</span>
+
+<span class="hljs-comment">/**
+ * Creates an account.
+ *
+ * <span class="hljs-doctag">@example</span><span class="hljs-code">
+<span class="hljs-comment"> * ```apex</span>
+<span class="hljs-comment"> *</span> <span class="hljs-type">Account</span> <span class="hljs-variable">acct</span> <span class="hljs-operator">=</span> <span class="hljs-keyword">new</span> <span class="hljs-type">Account</span><span class="hljs-punctuation">(</span><span class="hljs-variable">Name</span> <span class="hljs-operator">=</span> <span class="hljs-string">&#x27;Acme&#x27;</span><span class="hljs-punctuation">)</span><span class="hljs-punctuation">;</span>
+<span class="hljs-comment"> *</span> <span class="hljs-keyword">insert</span> <span class="hljs-variable">acct</span><span class="hljs-punctuation">;</span>
+<span class="hljs-comment"> * ```</span>
+ </span>*/</span>
+<span class="hljs-keyword">public</span> <span class="hljs-type">void</span> <span class="hljs-title function_">create</span><span class="hljs-params"><span class="hljs-punctuation">(</span><span class="hljs-type">String</span> <span class="hljs-variable">name</span><span class="hljs-punctuation">)</span></span> <span class="hljs-punctuation">{</span><span class="hljs-punctuation">}</span>
+
+<span class="hljs-comment">/**
+ * {<span class="hljs-doctag">@code</span><span class="hljs-code">
+<span class="hljs-comment"> * ```</span>
+<span class="hljs-comment"> *</span> <span class="hljs-title function_ invoke__">run</span><span class="hljs-punctuation">(</span><span class="hljs-variable">a</span><span class="hljs-punctuation">)</span><span class="hljs-punctuation">;</span>
+<span class="hljs-comment"> * ```</span></span>}
+ * <span class="hljs-doctag">@example</span><span class="hljs-code">
+<span class="hljs-comment"> *```java</span>
+<span class="hljs-comment"> *</span> <span class="hljs-keyword">insert</span> <span class="hljs-variable">b</span><span class="hljs-punctuation">;</span>
+<span class="hljs-comment"> *  ```</span>
+<span class="hljs-comment"> * ``` </span></span>*/</span>
+<span class="hljs-type">Integer</span> <span class="hljs-variable">fourth</span> <span class="hljs-operator">=</span> <span class="hljs-number">4</span><span class="hljs-punctuation">;</span>
