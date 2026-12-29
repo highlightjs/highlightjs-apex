@@ -14,13 +14,9 @@ name: 'CodeQL'
 on:
   push:
     branches: ['main']
-    paths:
-      - '**.js'
   pull_request:
     # The branches below must be a subset of the branches above
     branches: ['main']
-    paths:
-      - '**.js'
   schedule:
     - cron: '25 2 * * 4'
 
@@ -36,8 +32,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        language: ['javascript']
-        # CodeQL supports [ 'cpp', 'csharp', 'go', 'java', 'javascript', 'python', 'ruby' ]
+        # "actions" scans the workflows in .github/workflows
+        language: ['javascript', 'actions']
         # Learn more about CodeQL language support at https://aka.ms/codeql-docs/language-support
 
     steps:
