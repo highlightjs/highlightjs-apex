@@ -17,13 +17,6 @@
   "force-tag-creation": true,
   "plugins": [{ "type": "sentence-case" }],
   "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
-  "extra-files": [
-    {
-      "type": "json",
-      "path": "package.json",
-      "jsonpath": "$.version"
-    }
-  ],
   "changelog-sections": [
     { "type": "feat", "section": "Features", "hidden": false },
     { "type": "fix", "section": "Bug Fixes", "hidden": false },
