@@ -1,6 +1,6 @@
 {
   "name": "highlightjs-apex",
-  "version": "1.68.3",
+  "version": "1.68.4",
   "description": "Apex Language of Salesforce highlighting plugin for highlight.js",
   "main": "dist/apex.cjs",
   "module": "src/languages/apex.js",
@@ -26,7 +26,11 @@
     "highlightjs",
     "highlight.js"
   ],
-  "files": ["dist", "src", "CHANGELOG.md"],
+  "files": [
+    "dist",
+    "src",
+    "CHANGELOG.md"
+  ],
   "author": "David Schach (https://github.com/dschach)",
   "license": "MIT",
   "bugs": {

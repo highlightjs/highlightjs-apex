@@ -1,5 +1,47 @@
 # Changelog
 
+## [1.68.4](https://github.com/highlightjs/highlightjs-apex/compare/v1.68.3...v1.68.4) (2026-12-29)
+
+
+### Bug Fixes
+
+* **grammar:** Color Markdown code fences in comments as comments ([#167](https://github.com/highlightjs/highlightjs-apex/issues/167)) ([1ddcee1](https://github.com/highlightjs/highlightjs-apex/commit/1ddcee1f53f7e78c9e8778493842bda92b799d62))
+* **theme:** Improve the contrast and move the theme to src/themes ([#163](https://github.com/highlightjs/highlightjs-apex/issues/163)) ([5f3e9fb](https://github.com/highlightjs/highlightjs-apex/commit/5f3e9fbc39dff4ae89f63e0fb5620d317e26305d))
+
+
+### Miscellaneous Chores
+
+* **developer:** List all themes and print the page link ([bca6ce5](https://github.com/highlightjs/highlightjs-apex/commit/bca6ce5f1a70c21fd06c42f99f8aeb8cc16280d8))
+* **prettier:** Ignore the generated files ([4b2a7ca](https://github.com/highlightjs/highlightjs-apex/commit/4b2a7cae39b638f66517c0a299ece52194c47903))
+
+
+### Code Refactoring
+
+* **developer:** Remove language auto-detection from the developer page ([#165](https://github.com/highlightjs/highlightjs-apex/issues/165)) ([4b2a7ca](https://github.com/highlightjs/highlightjs-apex/commit/4b2a7cae39b638f66517c0a299ece52194c47903))
+
+
+### Documentation
+
+* **readme:** Put the work instructions in the README ([bca6ce5](https://github.com/highlightjs/highlightjs-apex/commit/bca6ce5f1a70c21fd06c42f99f8aeb8cc16280d8))
+* **readme:** Say how to prepare for Highlight.js 12 ([5f3e9fb](https://github.com/highlightjs/highlightjs-apex/commit/5f3e9fbc39dff4ae89f63e0fb5620d317e26305d))
+
+
+### Tests
+
+* **markup:** Cover Markdown in comments ([bca6ce5](https://github.com/highlightjs/highlightjs-apex/commit/bca6ce5f1a70c21fd06c42f99f8aeb8cc16280d8))
+
+
+### Build System
+
+* **esbuild:** Do not run the install script ([4b2a7ca](https://github.com/highlightjs/highlightjs-apex/commit/4b2a7cae39b638f66517c0a299ece52194c47903))
+* **rollup:** Build all 5 files with Rollup and terser ([#166](https://github.com/highlightjs/highlightjs-apex/issues/166)) ([bca6ce5](https://github.com/highlightjs/highlightjs-apex/commit/bca6ce5f1a70c21fd06c42f99f8aeb8cc16280d8))
+
+
+### Continuous Integration
+
+* **dependabot:** Raise the version range for each new release ([5f3e9fb](https://github.com/highlightjs/highlightjs-apex/commit/5f3e9fbc39dff4ae89f63e0fb5620d317e26305d))
+* **prettier:** Check the format in CI ([bca6ce5](https://github.com/highlightjs/highlightjs-apex/commit/bca6ce5f1a70c21fd06c42f99f8aeb8cc16280d8))
+
 ## [1.68.3](https://github.com/highlightjs/highlightjs-apex/compare/v1.68.2...v1.68.3) (2026-12-26)
 
 
