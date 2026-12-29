@@ -23,10 +23,12 @@ updates:
       prefix: 'deps' # production dependencies
       prefix-development: 'build' # development dependencies
     ignore:
-      # Version 1 of this package is for Highlight.js 11. Remove this entry when
-      # version 2 supports Highlight.js 12.
+      # Users get this package too, so its lowest version stays low. Dependabot would
+      # raise it for each release. Update the lock file by hand, with
+      # "npm update @highlightjs/cdn-assets". Major versions are here because
+      # version 1 of this package is for Highlight.js 11. Security updates still arrive.
       - dependency-name: '@highlightjs/cdn-assets'
-        update-types: ['version-update:semver-major']
+        update-types: ['version-update:semver-major', 'version-update:semver-minor', 'version-update:semver-patch']
     rebase-strategy: 'auto'
     schedule:
       interval: 'daily'
