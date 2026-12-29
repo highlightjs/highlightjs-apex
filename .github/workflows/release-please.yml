@@ -1,10 +1,13 @@
 # Release Please keeps a release pull request open against main. The pull request
 # holds the next version and the changelog. When it merges, Release Please tags the
-# version and publishes a GitHub release. Then this workflow tests the released
-# commit and publishes it to npm.
+# version and publishes a GitHub release.
+#
+# After a release, this workflow tests the released commit and stages it on npm.
+# A staged version is not public until a maintainer approves it on npm with 2FA:
+# https://docs.npmjs.com/staged-publishing
 #
 # If a job fails after the release, use "Re-run failed jobs". Do not run all jobs
-# again: Release Please then finds no new release, so nothing is published.
+# again: Release Please then finds no new release, so nothing is staged.
 #
 # npm trusts this repository and this file name, so there is no npm token. Keep both
 # the same as in the trusted publisher settings on npm:
@@ -78,7 +81,7 @@ jobs:
 
   # This job publishes the committed files. It installs no dependencies and runs no
   # package scripts, so no other code can use the npm identity.
-  publish:
+  stage:
     needs: [release-please, verify]
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -92,8 +95,8 @@ jobs:
           ref: ${{ needs.release-please.outputs.sha }}
           persist-credentials: false
 
-      # Trusted publishing needs npm 11.5.1 or later, so use the latest release of
-      # this Node.js version and not the one that the runner has.
+      # npm stage needs npm 11.15 or later, so use the latest release of this Node.js
+      # version and not the one that the runner has.
       - name: 'Set up Node.js'
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -102,5 +105,13 @@ jobs:
           registry-url: 'https://registry.npmjs.org'
           package-manager-cache: false
 
-      - name: 'Publish to npm'
-        run: npm publish --ignore-scripts --provenance
+      # A version with a suffix, such as 1.0.0-beta.1, gets the tag "next", so that
+      # `npm install` does not select it.
+      - name: 'Stage the package on npm'
+        run: |
+          version="$(node -p 'require("./package.json").version')"
+          case "$version" in
+            *-*) tag=next ;;
+            *) tag=latest ;;
+          esac
+          npm stage publish --ignore-scripts --provenance --access public --tag "$tag"
