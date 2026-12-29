@@ -34,7 +34,7 @@ jobs:
       release_created: ${{ steps.release.outputs.release_created }}
       sha: ${{ steps.release.outputs.sha }}
     steps:
-      - name: 'Run Release Please'
+      - name: "Run Release Please"
         id: release
         uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
         with:
@@ -53,26 +53,26 @@ jobs:
     permissions:
       contents: read
     steps:
-      - name: 'Check out the released commit'
+      - name: "Check out the released commit"
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.release-please.outputs.sha }}
           persist-credentials: false
 
-      - name: 'Set up Node.js'
+      - name: "Set up Node.js"
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .node-version
           package-manager-cache: false
 
-      - name: 'Install npm dependencies'
+      - name: "Install npm dependencies"
         run: npm ci
 
-      - name: 'Build and test'
+      - name: "Build and test"
         run: npm test
 
       # -I ignores the line that names the Highlight.js version.
-      - name: 'Check that dist/ matches the source'
+      - name: "Check that dist/ matches the source"
         run: git diff --exit-code -I'compiled for Highlight\.js [^ ]* \*/$' -- dist/
 
   # This job publishes the committed files. It installs no dependencies and runs no
@@ -85,7 +85,7 @@ jobs:
       contents: read
       id-token: write # the short-lived identity for npm
     steps:
-      - name: 'Check out the released commit'
+      - name: "Check out the released commit"
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.release-please.outputs.sha }}
@@ -93,17 +93,17 @@ jobs:
 
       # npm stage needs npm 11.15 or later, so use the latest release of this Node.js
       # version and not the one that the runner has.
-      - name: 'Set up Node.js'
+      - name: "Set up Node.js"
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .node-version
           check-latest: true
-          registry-url: 'https://registry.npmjs.org'
+          registry-url: "https://registry.npmjs.org"
           package-manager-cache: false
 
       # A version with a suffix, such as 1.0.0-beta.1, gets the tag "next", so that
       # `npm install` does not select it.
-      - name: 'Stage the package on npm'
+      - name: "Stage the package on npm"
         run: |
           version="$(node -p 'require("./package.json").version')"
           case "$version" in

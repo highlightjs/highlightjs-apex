@@ -14,36 +14,43 @@
 
 version: 2
 updates:
-  - package-ecosystem: 'npm'
-    directory: '/' # Location of package.json
+  - package-ecosystem: "npm"
+    directory: "/" # Location of package.json
     # Raise the range in package.json for each new release, also when the old range allows it
-    versioning-strategy: 'increase'
-    assignees: ['dschach']
+    versioning-strategy: "increase"
+    assignees:
+      - "dschach"
     commit-message:
-      prefix: 'deps' # production dependencies
-      prefix-development: 'build' # development dependencies
+      prefix: "deps" # production dependencies
+      prefix-development: "build" # development dependencies
     ignore:
       # Users get this package too, so its lowest version stays low. Dependabot would
       # raise it for each release. Update the lock file by hand, with
       # "npm update @highlightjs/cdn-assets". Major versions are here because
       # version 1 of this package is for Highlight.js 11. Security updates still arrive.
-      - dependency-name: '@highlightjs/cdn-assets'
-        update-types: ['version-update:semver-major', 'version-update:semver-minor', 'version-update:semver-patch']
-    rebase-strategy: 'auto'
+      - dependency-name: "@highlightjs/cdn-assets"
+        update-types:
+          - "version-update:semver-major"
+          - "version-update:semver-minor"
+          - "version-update:semver-patch"
+    rebase-strategy: "auto"
     schedule:
-      interval: 'daily'
+      interval: "daily"
 
-  - package-ecosystem: 'github-actions'
-    directory: '/' # Dependabot reads the workflows in .github/workflows
-    assignees: ['dschach']
+  - package-ecosystem: "github-actions"
+    directory: "/" # Dependabot reads the workflows in .github/workflows
+    assignees:
+      - "dschach"
     commit-message:
-      prefix: 'ci'
+      prefix: "ci"
     # Actions that are pinned to a commit SHA get all updates, so that they stay current.
     # Actions that use a major tag, such as @v4, get only major updates. Dependabot
     # cannot see this difference by itself, so list each action that uses a major tag here.
     ignore:
-      - dependency-name: 'github/codeql-action*'
-        update-types: ['version-update:semver-minor', 'version-update:semver-patch']
-    rebase-strategy: 'auto'
+      - dependency-name: "github/codeql-action*"
+        update-types:
+          - "version-update:semver-minor"
+          - "version-update:semver-patch"
+    rebase-strategy: "auto"
     schedule:
-      interval: 'daily'
+      interval: "daily"

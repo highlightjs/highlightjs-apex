@@ -3,6 +3,16 @@
   "version": "1.68.4",
   "type": "module",
   "description": "Apex Language of Salesforce highlighting plugin for highlight.js",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/highlightjs/highlightjs-apex.git"
+  },
+  "homepage": "https://github.com/highlightjs/highlightjs-apex#readme",
+  "bugs": {
+    "url": "https://github.com/highlightjs/highlightjs-apex/issues"
+  },
+  "author": "David Schach (https://github.com/dschach)",
+  "license": "MIT",
   "main": "dist/apex.cjs",
   "module": "dist/apex.es.js",
   "exports": {
@@ -15,21 +25,11 @@
     "./src/languages/apex": "./src/languages/apex.js",
     "./package.json": "./package.json"
   },
-  "scripts": {
-    "build": "rollup -c",
-    "test": "npm run build && mocha",
-    "test:update": "npm run build && UPDATE_MARKUP=1 mocha",
-    "precommit": "lint-staged",
-    "prepare": "husky",
-    "preview": "echo Developer page: http://localhost:8080/tools/developer.html && python3 -m http.server 8080",
-    "prettier:verify": "prettier --check .",
-    "prettier": "prettier --write .",
-    "release:preview": "release-please release-pr --token=$GITHUB_TOKEN --repo-url=highlightjs/highlightjs-apex --debug --target-branch=main --dry-run"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/highlightjs/highlightjs-apex.git"
-  },
+  "files": [
+    "CHANGELOG.md",
+    "dist",
+    "src"
+  ],
   "keywords": [
     "Apex",
     "Salesforce",
@@ -39,17 +39,17 @@
     "highlightjs",
     "highlight.js"
   ],
-  "files": [
-    "dist",
-    "src",
-    "CHANGELOG.md"
-  ],
-  "author": "David Schach (https://github.com/dschach)",
-  "license": "MIT",
-  "bugs": {
-    "url": "https://github.com/highlightjs/highlightjs-apex/issues"
+  "scripts": {
+    "build": "rollup -c",
+    "precommit": "lint-staged",
+    "prepare": "husky",
+    "prettier": "prettier --write .",
+    "prettier:verify": "prettier --check .",
+    "preview": "echo Developer page: http://localhost:8080/tools/developer.html && python3 -m http.server 8080",
+    "release:preview": "release-please release-pr --token=$GITHUB_TOKEN --repo-url=highlightjs/highlightjs-apex --debug --target-branch=main --dry-run",
+    "test": "npm run build && mocha",
+    "test:update": "npm run build && UPDATE_MARKUP=1 mocha"
   },
-  "homepage": "https://github.com/highlightjs/highlightjs-apex#readme",
   "dependencies": {
     "@highlightjs/cdn-assets": "^11.11.1"
   },
@@ -59,6 +59,7 @@
     "mocha": "^12.0.3",
     "prettier": "3.10.3",
     "prettier-plugin-apex": "^3.0.0",
+    "prettier-plugin-pkg": "^0.22.1",
     "release-please": "^17.13.1",
     "rollup": "^5.2.1",
     "terser": "^5.51.4"
