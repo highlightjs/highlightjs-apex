@@ -11,8 +11,8 @@
     "precommit": "lint-staged",
     "prepare": "husky",
     "preview": "echo Developer page: http://localhost:8080/tools/developer.html && python3 -m http.server 8080",
-    "prettier:verify": "prettier --list-different \"{test,src,demo,scripts,tools}/**/*\"",
-    "prettier": "prettier --write \"{test,src,demo,scripts,tools}/**/*\"",
+    "prettier:verify": "prettier --check .",
+    "prettier": "prettier --write .",
     "release:preview": "release-please release-pr --token=$GITHUB_TOKEN --repo-url=highlightjs/highlightjs-apex --debug --target-branch=main --dry-run"
   },
   "repository": {
