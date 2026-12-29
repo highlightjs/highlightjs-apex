@@ -51,15 +51,15 @@ jobs:
       - name: 'Check that dist/ matches the source'
         run: git diff --exit-code -I'compiled for Highlight\.js [0-9.]* \*/$' -- dist/
 
-  # The minified files in dist/ come from the Highlight.js CDN build, as in the
-  # highlightjs/highlightjs-grammar-template repository. This job puts this
-  # repository in the extra/ folder of a Highlight.js checkout, runs that build,
-  # and fails if the committed files differ from what it makes. -I ignores the line
-  # that names the Highlight.js version.
+  # The minified files in dist/ must be the same as the files of the Highlight.js
+  # CDN build, as in the highlightjs/highlightjs-grammar-template repository. This
+  # job puts this repository in the extra/ folder of a Highlight.js checkout, runs
+  # that build, and fails if the committed files differ from what it makes. -I
+  # ignores the line that names the Highlight.js version.
   #
-  # This builds with the newest Highlight.js commit. If Highlight.js changes how it
-  # minifies files, this job fails although the grammar works. Then run
-  # `npm run build:cdn` and commit dist/.
+  # It uses the branch 11-stable, because the main branch of Highlight.js removed
+  # tools/build.js. If the job fails after an update of rollup.config.mjs, rollup,
+  # or terser, compare the terser options with tools/build_config.js there.
   extra-build:
     if: ${{ !startsWith(github.head_ref, 'release-please--') }}
     runs-on: ubuntu-latest
@@ -69,6 +69,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: highlightjs/highlight.js
+          ref: 11-stable
 
       - name: 'Check out this repository into extra/'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
