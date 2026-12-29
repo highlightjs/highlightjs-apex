@@ -204,7 +204,7 @@ A great stylesheet for Apex is in this repo in the [themes folder](https://githu
 | `dist/apex.min.js`    | Browser build that registers itself with the global `hljs` |
 | `dist/apex.js`        | Browser build, not minified                                |
 | `dist/apex.es.min.js` | ES module build                                            |
-| `dist/apex.es.js`     | ES module build, not minified                              |
+| `dist/apex.es.js`     | ES module build, which `import` loads                      |
 | `dist/apex.cjs`       | CommonJS build, which `require('highlightjs-apex')` loads  |
 
 `npm run build` makes all 5 files. The first line of each file names the Highlight.js version that it was built with.
