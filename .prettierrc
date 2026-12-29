@@ -1,63 +1,101 @@
 {
-	"apexInsertFinalNewline": false,
-	"bracketSameLine": true,
-	"bracketSpacing": true,
-	"endOfLine": "lf",
-	"experimentalTernaries": true,
-	"printWidth": 180,
-	"singleQuote": true,
-	"tabWidth": 2,
-	"trailingComma": "none",
-	"useTabs": true,
-	"overrides": [
-		{
-			"files": "*.{cls,trigger}",
-			"options": {
-				"parser": "apex",
-				"tabWidth": 2,
-				"useTabs": true
-			}
-		},
-		{
-			"files": "*.trigger",
-			"options": {
-				"printWidth": 200
-			}
-		},
-		{
-			"files": "*.{apex,soql}",
-			"options": {
-				"parser": "apex-anonymous"
-			}
-		},
-		{
-			"files": ".prettierrc",
-			"options": { "parser": "json", "printWidth": 80 }
-		},
-		{
-			"files": "**/*.js",
-			"options": { "parser": "babel", "useTabs": false, "printWidth": 80 }
-		},
-		{
-			"files": "**/*.json",
-			"options": { "parser": "json", "useTabs": false, "printWidth": 80 }
-		},
-		{
-			"files": "package.json",
-			"options": { "parser": "json-stringify" }
-		},
-		{
-			"files": "doc*/**/*.html",
-			"options": {
-				"parser": "html",
-				"useTabs": true,
-				"tabWidth": 2,
-				"printWidth": 150,
-				"htmlWhitespaceSensitivity": "ignore",
-				"singleQuote": false
-			}
-		}
-	],
-	"plugins": ["prettier-plugin-apex"],
-	"$schema": "https://json.schemastore.org/prettierrc"
+  "$schema": "https://json.schemastore.org/prettierrc.json",
+  "apexInsertFinalNewline": false,
+  "bracketSameLine": true,
+  "bracketSpacing": true,
+  "embeddedLanguageFormatting": "auto",
+  "endOfLine": "lf",
+  "experimentalTernaries": true,
+  "printWidth": 180,
+  "singleAttributePerLine": false,
+  "singleQuote": false,
+  "tabWidth": 2,
+  "trailingComma": "none",
+  "useTabs": true,
+  "overrides": [
+    {
+      "files": "*.{cls,trigger}",
+      "options": {
+        "parser": "apex",
+        "singleQuote": true,
+        "useTabs": true
+      }
+    },
+    {
+      "files": "*.trigger",
+      "options": {
+        "printWidth": 200,
+        "singleQuote": true
+      }
+    },
+    {
+      "files": "*.{yml,yaml}",
+      "options": {
+        "parser": "yaml",
+        "bracketSpacing": true,
+        "endOfLine": "lf",
+        "printWidth": 80,
+        "proseWrap": "preserve",
+        "quoteProps": "as-needed",
+        "semi": true,
+        "singleQuote": false,
+        "tabWidth": 2,
+        "useTabs": false
+      }
+    },
+    {
+      "files": ".prettier*",
+      "options": {
+        "printWidth": 80,
+        "singleQuote": false,
+        "useTabs": false
+      }
+    },
+    {
+      "files": "*.css",
+      "options": {
+        "singleQuote": false,
+        "useTabs": true
+      }
+    },
+    {
+      "files": "*.md",
+      "options": {
+        "singleQuote": false,
+        "useTabs": false
+      }
+    },
+    {
+      "files": "*.json*",
+      "options": {
+        "printWidth": 80,
+        "quoteProps": "consistent",
+        "singleQuote": false,
+        "useTabs": false
+      }
+    },
+    {
+      "files": "package.json",
+      "options": {
+        "parser": "json-stringify",
+        "singleQuote": false,
+        "useTabs": false,
+        "printWidth": 80
+      }
+    },
+    {
+      "files": "release*.json",
+      "options": {
+        "printWidth": 140
+      }
+    },
+    {
+      "files": "*.{js,cjs,mjs}",
+      "options": {
+        "singleQuote": true,
+        "useTabs": true
+      }
+    }
+  ],
+  "plugins": ["prettier-plugin-apex", "prettier-plugin-pkg"]
 }
