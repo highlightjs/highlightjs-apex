@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.68.6](https://github.com/highlightjs/highlightjs-apex/compare/v1.68.5...v1.68.6) (2026-12-30)
+
+
+### Bug Fixes
+
+* **grammar:** Give annotations the scope meta.annotation ([c11b6be](https://github.com/highlightjs/highlightjs-apex/commit/c11b6bebc9570266f5cc9c7adb120da1c99be0e9))
+* **grammar:** Give trigger context variables the scope variable.language ([c11b6be](https://github.com/highlightjs/highlightjs-apex/commit/c11b6bebc9570266f5cc9c7adb120da1c99be0e9))
+* **grammar:** Make query security access mode a keyword ([c11b6be](https://github.com/highlightjs/highlightjs-apex/commit/c11b6bebc9570266f5cc9c7adb120da1c99be0e9))
+
+
+### Styles
+
+* **theme:** Add the light theme apex-light.css ([#172](https://github.com/highlightjs/highlightjs-apex/issues/172)) ([b84e9f9](https://github.com/highlightjs/highlightjs-apex/commit/b84e9f9e081a70e4a434c4e8238b639ab1305637))
+* **theme:** Show plain SOQL text in white in monokai-apex.css ([c11b6be](https://github.com/highlightjs/highlightjs-apex/commit/c11b6bebc9570266f5cc9c7adb120da1c99be0e9))
+
 ## [1.68.5](https://github.com/highlightjs/highlightjs-apex/compare/v1.68.4...v1.68.5) (2026-12-29)
 
 
