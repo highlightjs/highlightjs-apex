@@ -74,7 +74,10 @@ For more details see [Highlight.js main page](https://github.com/highlightjs/hig
 </script>
 ```
 
-You can use any stylesheet. Apex developers may want to use the custom theme in this repository, `src/themes/apex-monokai.css`, which is based on MavensMate's Monokai.
+You can use any stylesheet. Apex developers may want to use one of the 2 custom themes in this repository:
+
+- `src/themes/apex-monokai.css` is a dark theme, which is based on MavensMate's Monokai.
+- `src/themes/apex-light.css` is a light theme, which is based on the Highlight.js theme `vs`.
 
 This will find and highlight code inside of `<pre><code>` tags; it tries to detect the language automatically ([Highlight.js 12 will not](#prepare-for-highlightjs-12)). If automatic detection doesn’t work for you, or you simply prefer to be explicit, you can specify the language in the `class` attribute:
 
@@ -243,7 +246,7 @@ The command builds `dist` first. The files in `test/markup/apex` hold the sample
 npm run test:update
 ```
 
-The color tests in `test/index.js` read `src/themes/apex-monokai.css`. They check that each kind of word gets the correct color in that theme.
+The color tests in `test/index.js` read `src/themes/apex-monokai.css` and `src/themes/apex-light.css`. They check that each kind of word gets the correct color in those themes. They also check that the text colors of `apex-light.css` have sufficient contrast for WCAG AA.
 
 ### Preview
 

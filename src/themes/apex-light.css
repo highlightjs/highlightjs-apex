@@ -1,0 +1,166 @@
+/* apex-light.css */
+
+:host,
+.hljs {
+	--hljs-color-white: #ffffff;
+	--hljs-color-black: #000000;
+	--hljs-color-darkslategray: #424242;
+	--hljs-color-mediumblue: #0000cc;
+	--hljs-color-dimgray: #707070;
+	--hljs-color-saddlebrown: #995900;
+	--hljs-color-firebrick: #c20000;
+	--hljs-color-steelblue: #1f7a96;
+	--hljs-color-indigo: #471c87;
+	--hljs-color-maroon: #800020;
+	--hljs-color-navy: #001080;
+	--hljs-color-seagreen: #0a6e52;
+	--hljs-color-honeydew: #e6f5e6;
+	--hljs-color-mistyrose: #fde8e8;
+}
+
+pre code.hljs {
+	display: block;
+	overflow-x: auto;
+	padding: 1em;
+}
+code.hljs {
+	padding: 3px 5px;
+}
+
+/*
+Apex Light style by David Schach https://github.com/dschach
+Derived from the Highlight.js style vs.css, a Visual Studio-like style
+based on original C# coloring by Jason Diamond <jason@diamond.name>
+*/
+
+.hljs {
+	background: var(--hljs-color-white);
+	color: var(--hljs-color-darkslategray);
+}
+.hljs-addition {
+	color: #006b00;
+	background: var(--hljs-color-honeydew);
+}
+.hljs-deletion {
+	color: var(--hljs-color-firebrick);
+	background: var(--hljs-color-mistyrose);
+}
+.hljs-built_in,
+.hljs-keyword,
+.hljs-literal,
+.hljs-name,
+.hljs-selector-tag,
+.hljs-tag,
+.hljs-variable.language_ {
+	color: var(--hljs-color-mediumblue);
+}
+.hljs-attr,
+.hljs-attribute {
+	color: var(--hljs-color-firebrick);
+}
+.hljs-bullet,
+.hljs-meta,
+.hljs-selector-attr,
+.hljs-selector-pseudo,
+.hljs-symbol,
+.hljs-title.class_,
+.hljs-type {
+	color: var(--hljs-color-steelblue);
+}
+.hljs-operator,
+.hljs-punctuation,
+.hljs-subst,
+.hljs-variable {
+	color: var(--hljs-color-darkslategray);
+}
+.hljs-property {
+	color: var(--hljs-color-black);
+}
+.hljs-params,
+.hljs-params .hljs-variable,
+.hljs-template-variable {
+	color: var(--hljs-color-navy);
+}
+.hljs-char.escape_,
+.hljs-number,
+.hljs-variable.constant_ {
+	color: var(--hljs-color-seagreen);
+}
+.hljs-meta .hljs-string,
+.hljs-regexp,
+.hljs-string {
+	color: var(--hljs-color-saddlebrown);
+}
+.hljs-section,
+.hljs-selector-class,
+.hljs-selector-id,
+.hljs-template-tag,
+.hljs-title,
+.hljs-title.function_,
+.hljs-title.function_.invoke__ {
+	color: var(--hljs-color-maroon);
+}
+.hljs-title.class_.inherited__ {
+	color: var(--hljs-color-steelblue);
+	font-style: italic;
+}
+.hljs-emphasis {
+	font-style: italic;
+}
+.hljs-strong {
+	font-weight: bold;
+}
+.hljs-link {
+	color: var(--hljs-color-mediumblue);
+	text-decoration: underline;
+}
+
+/* Comments & ApexDoc */
+
+.hljs-comment,
+.hljs-quote {
+	color: var(--hljs-color-dimgray);
+}
+.hljs-comment .hljs-doctag,
+.hljs-doctag {
+	color: var(--hljs-color-indigo);
+}
+.hljs-code {
+	color: var(--hljs-color-navy);
+}
+.hljs-comment .hljs-code {
+	color: var(--hljs-color-darkslategray);
+}
+.hljs-comment .hljs-meta {
+	color: var(--hljs-color-steelblue);
+}
+.hljs-comment > .hljs-variable {
+	color: var(--hljs-color-navy);
+	font-style: italic;
+}
+.hljs-formula {
+	color: var(--hljs-color-navy);
+	font-style: italic;
+}
+.hljs-hidden,
+.hljs-string .hljs-hidden {
+	display: none;
+}
+
+/* SOQL */
+
+.hljs-soql,
+.hljs-soql .hljs-title.function_,
+.hljs-soql .hljs-type,
+.hljs-soql .hljs-variable {
+	color: var(--hljs-color-steelblue);
+}
+.hljs-soql .hljs-params {
+	color: var(--hljs-color-darkslategray);
+}
+.hljs-soql .hljs-keyword {
+	color: var(--hljs-color-mediumblue);
+}
+.hljs-soql .hljs-title.function_.invoke__ {
+	color: var(--hljs-color-maroon);
+}

@@ -375,6 +375,64 @@ describe('Colors of the theme apex-monokai.css', () => {
 	}
 });
 
+describe('Colors of the theme apex-light.css', () => {
+	const BACKGROUND = '#ffffff';
+	let theme;
+
+	before(async () => {
+		theme = parseTheme(await read('../src/themes/apex-light.css', import.meta.url));
+	});
+
+	/** Gets the hex value of a color, which can be a `var(--name)`. */
+	const hexOf = (value) => theme.variables[/^var\((--[\w-]+)\)$/.exec(value)?.[1]] ?? value;
+
+	/** The contrast of 2 colors: https://www.w3.org/TR/WCAG21/#dfn-contrast-ratio */
+	function contrast(a, b) {
+		const [light, dark] = [a, b]
+			.map((hex) => {
+				const [red, green, blue] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+				return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+			})
+			.sort((x, y) => y - x);
+		return (light + 0.05) / (dark + 0.05);
+	}
+
+	it('has sufficient contrast for WCAG AA in each rule', () => {
+		// Lines of a diff have their own background.
+		const backgrounds = { 'hljs-addition': '#e6f5e6', 'hljs-deletion': '#fde8e8' };
+		const rules = theme.rules.filter(({ style }) => style.color);
+		assert.ok(rules.length > 0);
+		for (const { compounds, style } of rules) {
+			const name = compounds.map((names) => `.${names.join('.')}`).join(' ');
+			const color = hexOf(style.color);
+			assert.match(color, /^#[\da-f]{6}$/, name);
+			const ratio = contrast(color, backgrounds[compounds.at(-1)[0]] ?? BACKGROUND);
+			assert.ok(ratio >= 4.5, `${name} has the color ${color}, with a contrast of ${ratio.toFixed(2)}`);
+		}
+	});
+
+	// Each line of the table is: code, then the color of some of its words.
+	const cases = {
+		'a method': [
+			'public static Integer getLoopCount(String handlerName) {',
+			{ public: '#0000cc', Integer: '#1f7a96', getLoopCount: '#800020', handlerName: '#001080', '{': '#424242' }
+		],
+		'a property and a literal': ['this.isDone = true;', { this: '#0000cc', isDone: '#000000', '=': '#424242', true: '#0000cc' }],
+		'a string and a number': ["put('a', 5);", { a: '#995900', 5: '#0a6e52' }],
+		'an annotation': ['@IsTest\nclass A {}', { '@IsTest': '#1f7a96', A: '#1f7a96' }],
+		'a comment': ['/** @param total The total */', { '@param': '#471c87', total: '#001080', The: '#707070' }],
+		'a query': ['[SELECT Id FROM Account WHERE Name = :acct.Name]', { SELECT: '#0000cc', Id: '#1f7a96', Account: '#1f7a96', acct: '#1f7a96' }]
+	};
+
+	for (const [name, [code, expected]] of Object.entries(cases)) {
+		it(`colors ${name}`, () => {
+			const words = paint(highlight(instanceWith(apexSource), code).value, theme).flatMap(({ text, color }) => (text.match(/[@\w]+|[^\s\w]/g) ?? []).map((word) => [word, color]));
+			const actual = Object.fromEntries(Object.keys(expected).map((word) => [word, words.find(([text]) => text === word)?.[1]]));
+			assert.deepEqual(actual, expected);
+		});
+	}
+});
+
 describe('HTML and Visualforce in a comment', () => {
 	const theme = parseTheme('');
 	const textOf = (html) =>
