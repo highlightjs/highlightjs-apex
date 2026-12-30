@@ -66,7 +66,7 @@ Simply load this module after loading Highlight.js. You'll use the minified vers
 For more details see [Highlight.js main page](https://github.com/highlightjs/highlight.js#highlightjs).
 
 ```html
-<link rel="stylesheet" href="/path/to/themes/monokai-apex.css" />
+<link rel="stylesheet" href="/path/to/themes/apex-monokai.css" />
 <script type="text/javascript" src="/path/to/highlight.min.js"></script>
 <script type="text/javascript" src="/path/to/apex.min.js"></script>
 <script type="text/javascript">
@@ -74,7 +74,10 @@ For more details see [Highlight.js main page](https://github.com/highlightjs/hig
 </script>
 ```
 
-You can use any stylesheet. Apex developers may want to use the custom theme in this repository, `src/themes/monokai-apex.css`, which is based on MavensMate's Monokai.
+You can use any stylesheet. Apex developers may want to use one of the 2 custom themes in this repository:
+
+- `src/themes/apex-monokai.css` is a dark theme, which is based on MavensMate's Monokai.
+- `src/themes/apex-light.css` is a light theme, which is based on the Highlight.js theme `vs`.
 
 This will find and highlight code inside of `<pre><code>` tags; it tries to detect the language automatically ([Highlight.js 12 will not](#prepare-for-highlightjs-12)). If automatic detection doesn’t work for you, or you simply prefer to be explicit, you can specify the language in the `class` attribute:
 
@@ -95,7 +98,7 @@ To skip highlighting of a code block completely, use the `nohighlight` class:
 Common JS:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlightjs-apex/src/themes/monokai-apex.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlightjs-apex/src/themes/apex-monokai.css" />
 <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11/build/highlight.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/highlightjs-apex/dist/apex.min.js"></script>
 <script>
@@ -106,7 +109,7 @@ Common JS:
 ES6 Modules:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlightjs-apex/src/themes/monokai-apex.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlightjs-apex/src/themes/apex-monokai.css" />
 <script type="module">
   import hljs from "https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11/build/es/highlight.min.js";
   import hljsApex from "https://cdn.jsdelivr.net/npm/highlightjs-apex/dist/apex.es.min.js";
@@ -123,7 +126,7 @@ ES6 Modules:
 Common JS:
 
 ```html
-<link rel="stylesheet" href="https://unpkg.com/highlightjs-apex/src/themes/monokai-apex.css" />
+<link rel="stylesheet" href="https://unpkg.com/highlightjs-apex/src/themes/apex-monokai.css" />
 <script src="https://unpkg.com/@highlightjs/cdn-assets@11/highlight.min.js"></script>
 <script src="https://unpkg.com/highlightjs-apex/dist/apex.min.js"></script>
 <script>
@@ -134,7 +137,7 @@ Common JS:
 ES6 Modules:
 
 ```html
-<link rel="stylesheet" href="https://unpkg.com/highlightjs-apex/src/themes/monokai-apex.css" />
+<link rel="stylesheet" href="https://unpkg.com/highlightjs-apex/src/themes/apex-monokai.css" />
 <script type="module">
   import hljs from "https://unpkg.com/@highlightjs/cdn-assets@11/es/highlight.min.js";
   import hljsApex from "https://unpkg.com/highlightjs-apex/dist/apex.es.min.js";
@@ -243,7 +246,7 @@ The command builds `dist` first. The files in `test/markup/apex` hold the sample
 npm run test:update
 ```
 
-The color tests in `test/index.js` read `src/themes/monokai-apex.css`. They check that each kind of word gets the correct color in that theme.
+The color tests in `test/index.js` read `src/themes/apex-monokai.css` and `src/themes/apex-light.css`. They check that each kind of word gets the correct color in those themes. They also check that the text colors of `apex-light.css` have sufficient contrast for WCAG AA.
 
 ### Preview
 
