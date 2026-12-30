@@ -152,7 +152,7 @@ describe('Apex language registration', () => {
 	}
 });
 
-describe('Colors of the theme apex-monokai.css', () => {
+describe('Colors of the theme monokai-apex.css', () => {
 	const COLORS = {
 		'#f8f8f2': 'white',
 		'#949078': 'gray',
@@ -167,12 +167,12 @@ describe('Colors of the theme apex-monokai.css', () => {
 	let hljs;
 
 	before(async () => {
-		theme = parseTheme(await read('../src/themes/apex-monokai.css', import.meta.url));
+		theme = parseTheme(await read('../src/themes/monokai-apex.css', import.meta.url));
 		hljs = instanceWith(apexSource);
 	});
 
 	it('has only valid font styles', async () => {
-		const css = await read('../src/themes/apex-monokai.css', import.meta.url);
+		const css = await read('../src/themes/monokai-apex.css', import.meta.url);
 		const values = [...css.matchAll(/font-style:\s*([^;]+);/g)];
 		assert.ok(values.length > 0);
 		for (const [declaration, value] of values) {
@@ -306,9 +306,9 @@ describe('Colors of the theme apex-monokai.css', () => {
 			{
 				'[': 'white',
 				SELECT: 'orange italic',
-				Id: 'cyan italic',
+				Id: 'white italic',
 				FROM: 'orange italic',
-				Account: 'cyan italic',
+				Account: 'white italic',
 				'=': 'pink',
 				':': 'pink',
 				acct: 'cyan italic',
@@ -343,7 +343,7 @@ describe('Colors of the theme apex-monokai.css', () => {
 			{
 				FORMULA: 'cyan italic',
 				Foo: 'cyan italic',
-				bar: 'cyan italic',
+				bar: 'white italic',
 				SET: 'orange italic',
 				OPTIONS: 'orange italic',
 				builder: 'green',

@@ -259,7 +259,6 @@ export default function hljsApex(hljs) {
 		'My_Territory',
 		'My_Team_Territory',
 		'Team'
-		/* /USING\s+SCOPE\s*(Delegated|Everything|Mine|My_Territory|My_Team_Territory|Team)/, */
 	];
 
 	const SOQL_OPERATORS = [
@@ -305,10 +304,7 @@ export default function hljsApex(hljs) {
 		'MAX',
 		'MIN',
 		'SUM',
-		'toLabel',
-		'USER_MODE',
-		'SYSTEM_MODE',
-		'SECURITY_ENFORCED'
+		'toLabel'
 	];
 
 	const SOQL_DATE_SELECT_FUNCTIONS = [
@@ -487,7 +483,7 @@ export default function hljsApex(hljs) {
 		{
 			// `Trigger.new`, `Trigger.operationType`
 			match: [/(?<!\.)\bTrigger/, /\./, /(?:isExecuting|isInsert|isUpdate|isDelete|isBefore|isAfter|isUndelete|newMap|new|oldMap|old|size|operationType)\b/],
-			scope: { 1: 'built_in', 2: 'punctuation', 3: 'type' },
+			scope: { 1: 'built_in', 2: 'punctuation', 3: 'variable.language' },
 			relevance: 10
 		},
 		{
@@ -954,16 +950,25 @@ export default function hljsApex(hljs) {
 		begin: /(?<!\.)\bRETURNING(?=\s+[a-z])/,
 		beginScope: 'keyword',
 		end: /(?=[\];]|\b(?:WITH|LIMIT|UPDATE)\b)/,
-		contains: [
-			...COMMENTS,
-			SOSL_FIELDS,
-			{
-				scope: 'type',
-				match: `\\b(?!(?:WITH|LIMIT|UPDATE)\\b)${IDENT}`,
-				relevance: 0
-			},
-			COMMA
-		]
+		contains: [...COMMENTS, SOSL_FIELDS, COMMA]
+	};
+
+	const FROM_WHERE = [
+		// 2 rules, because an optional dot between 2 names is slow
+		{
+			match: [/\b(?:FROM|WHERE)/, SPACE, IDENT, /\./, IDENT],
+			scope: { 1: 'keyword', 3: 'type', 4: 'punctuation', 5: 'type' }
+		},
+		{
+			match: [/\b(?:FROM|WHERE)/, SPACE, IDENT],
+			scope: { 1: 'keyword', 3: 'type' }
+		}
+	];
+
+	const SECURITY_MODE = {
+		scope: 'keyword',
+		match: regex.concat(/\bWITH/, SPACE, /(?:USER_MODE|SYSTEM_MODE|SECURITY_ENFORCED)\b/),
+		relevance: 5
 	};
 
 	const SOQL_QUERY = {
@@ -981,14 +986,13 @@ export default function hljsApex(hljs) {
 			...SOQL_DATE_LITERALS,
 			NUMBERS,
 			SOQL_BIND,
-			// 2 rules, because an optional dot between 2 names is slow
+			//FROM_WHERE,
+			SECURITY_MODE,
 			{
-				match: [/\bFROM/, SPACE, IDENT, /\./, IDENT],
-				scope: { 1: 'keyword', 3: 'type', 4: 'punctuation', 5: 'type' }
-			},
-			{
+				// An object has no scope, the same as a field. This rule stops an object
+				// such as `Network` from being a keyword.
 				match: [/\bFROM/, SPACE, IDENT],
-				scope: { 1: 'keyword', 3: 'type' }
+				scope: { 1: 'keyword' }
 			},
 			SOSL_RETURNING,
 			{ scope: 'keyword', match: /\bSET\s+OPTIONS\b/ },
@@ -1002,6 +1006,7 @@ export default function hljsApex(hljs) {
 				scope: 'title.function',
 				match: regex.either(/\b(?:GROUP|ORDER)\s+BY\b/, /\bFORMULA(?=\s*\()/, `(?<!\\.)${words(SOQL_DATE_SELECT_FUNCTIONS, SOQL_FUNCTIONS)}`)
 			},
+
 			{
 				scope: 'keyword',
 				match: `(?<!\\.)${words(SOQL_KEYWORDS, SOQL_OPERATORS)}(?!\\.)`
@@ -1027,15 +1032,15 @@ export default function hljsApex(hljs) {
 		keywords: { literal: LITERALS_LIST.map((word) => `${word}|0`) },
 		contains: [
 			SOQL_DATE_LITERALS[0], // `LAST_N_DAYS:30`
-			{
-				scope: 'title.function',
-				match: /\b(?:USER_MODE|SYSTEM_MODE|SECURITY_ENFORCED)\b/,
-				relevance: 5
-			},
+			SECURITY_MODE,
 			...[...SOQL_QUERY.contains, CURLIES, SEMICOLON].map((mode) => ({
 				...mode,
 				relevance: 0
 			})),
+			{
+				scope: 'title.function',
+				match: regex.either(/\b(?:GROUP|ORDER)\s+BY\b/, /\bFORMULA(?=\s*\()/, `(?<!\\.)${words(SOQL_DATE_SELECT_FUNCTIONS, SOQL_FUNCTIONS)}`)
+			},
 			// `Status__c`, `Owner__r`. It has no scope, the same as other fields.
 			{ match: /\b[a-z]\w*__(?:c|r|e|mdt|x|b)\b/, relevance: 5 }
 		],
@@ -1051,7 +1056,7 @@ export default function hljsApex(hljs) {
 	const annotation = (name, relevance) => [
 		{
 			// `@SuppressWarnings('PMD')`. The parenthesis can be on the next line.
-			scope: 'meta',
+			scope: 'meta.annotation',
 			begin: [`@${name}\\b`, /\s*/, /\(/],
 			beginScope: { 3: 'punctuation' },
 			end: /\)/,
@@ -1061,7 +1066,7 @@ export default function hljsApex(hljs) {
 			illegal: /"/,
 			relevance
 		},
-		{ scope: 'meta', match: `@${name}\\b`, relevance }
+		{ scope: 'meta.annotation', match: `@${name}\\b`, relevance }
 	];
 
 	// Annotations that are only in Apex

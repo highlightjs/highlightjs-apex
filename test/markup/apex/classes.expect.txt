@@ -1,4 +1,4 @@
-<span class="hljs-meta">@SuppressWarnings<span class="hljs-punctuation">(</span><span class="hljs-string">&#x27;PMD.ExcessivePublicCount&#x27;</span><span class="hljs-punctuation">)</span></span>
+<span class="hljs-meta annotation_">@SuppressWarnings<span class="hljs-punctuation">(</span><span class="hljs-string">&#x27;PMD.ExcessivePublicCount&#x27;</span><span class="hljs-punctuation">)</span></span>
 <span class="hljs-keyword">public</span> <span class="hljs-keyword">without sharing</span> <span class="hljs-keyword">virtual</span> <span class="hljs-keyword">class</span> <span class="hljs-title class_">TriggerHandler</span> <span class="hljs-punctuation">{</span>
 	<span class="hljs-keyword">private</span> <span class="hljs-keyword">static</span> <span class="hljs-keyword">final</span> <span class="hljs-type">Integer</span> <span class="hljs-variable">MAX_SIZE</span> <span class="hljs-operator">=</span> <span class="hljs-number">5</span><span class="hljs-punctuation">;</span>
 	<span class="hljs-keyword">private</span> <span class="hljs-type">Account</span> <span class="hljs-variable">acct</span><span class="hljs-punctuation">;</span>

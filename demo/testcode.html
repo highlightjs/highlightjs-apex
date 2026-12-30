@@ -6,7 +6,7 @@
 		<script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11/build/highlight.js"></script>
 		<script charset="UTF-8" src="../dist/apex.min.js"></script>
 		<!-- <link rel="stylesheet" href="./testcode.css" /> -->
-		<link rel="stylesheet" href="../src/themes/apex-monokai.css" />
+		<link rel="stylesheet" href="../src/themes/monokai-apex.css" />
 		<!-- <link rel="stylesheet" href="vs.css" /> -->
 		<script>
 			hljs.debugMode();
@@ -36,7 +36,7 @@
 
     List&lt;Opportunity&gt; opps = [SELECT Id FROM Opportunity WHERE Id NOT IN :newRecordsMap.keySet()];
 
-    
+
     String queryText = 'SELECT Id, Name, ';
     acctid = System.currentPageReference().getParameters().get('Id');
     System.assert(true);
@@ -61,7 +61,7 @@
     List&lt;SObject&gt; mylist = [SELECT Name, StreetAddress__c, COUNT(),
       (SELECT Id FROM Contacts)
       FROM Warehouse__c.Contacts__r
-      WHERE DISTANCE(Location__c, GEOLOCATION(37.775,-122.418), 'mi') < 20 
+      WHERE DISTANCE(Location__c, GEOLOCATION(37.775,-122.418), 'mi') < 20
       AND Date__kav NOT IN LAST_N_DAYS:80
       ORDER BY DISTANCE(Location__c, GEOLOCATION(37.775,-122.418), 'mi')
       LIMIT 10];
@@ -76,7 +76,7 @@
      * For full license text, see the LICENSE file in the repo root or https://opensource.org/licenses/MIT
      * @group Visualforce
      * @since 2022
-     * @example 
+     * @example
      * for (Dashboard d : dashboards) {
      *     List&lt;BotField&gt; fields = new List&lt;BotField&gt;();
      *     fields.add(new BotField('Name', d.Title, '/lightning/r/Dashboard/' + d.Id + '/view'));
@@ -87,7 +87,7 @@
     public with sharing class ActionPlanDetailController {
 
       public enum Season {WINTER, SPRING, SUMMER, FALL}
-     
+
       public ActionPlanDetailController(ApexPages.StandardController stdController, Integer x, Double y) {
         Map&ltId, Map&ltString, Wrapper&gt&gt renew = new Map&ltId, Map&ltString, SObject&gt&gt();
         if (!Test.isRunningTest() && false) {
@@ -98,7 +98,7 @@
         truestory = req.setHeader('X-Password', '{!$Credential.Password}');
       }
     }
-    
+
       /**
       * @description Constructor using passed-in class name constructor for faster performance
       * &lt;br&gt;We cast all four trigger collections
@@ -123,15 +123,15 @@
           throw new CustomException('my error');
           return i++;
         }
-    
+
         String retURL = '/' + ActionPlansUtilities.getObjectKeyPrefix(ActionPlansUtilities.namespacePrefix + 'ActionPlan__c') + '/o';
-    
+
         Pagereference newPage = new PageReference('' + retURL);
         newPage.setRedirect(true);
-    
+
         return newPage;
       }
-    
+
       public Custom__c hasControllingTasks {
         get {
           hasControllingTasks = false;
@@ -145,7 +145,7 @@
         }
         set;
       }
-    
+
       /**
        * Memoized TaskWrappers for display on the page
        */
@@ -168,9 +168,9 @@
             ]
           );
           Map&lt;Id, Id&gt; taskTaskMap = new Map&lt;Id, Id&gt;();
-          for (Task t : [SELECT 
-            Id, 
-            TaskAPTask__c 
+          for (Task t : [SELECT
+            Id,
+            TaskAPTask__c
             FROM Task WHERE TaskAPTask__c IN :apTaskMap.keyset()]) {
             taskTaskMap.put(t.TaskAPTask__c, t.Id);
           }
@@ -183,19 +183,19 @@
         }
         return apTaskWrapperList;
       }
-    
+
       public class TaskWrapper {
         /**
          * The (standard) `Task` Id
          */
         public Id taskId { get; private set; }
-    
+
         public TaskWrapper(APTask__c aptParam, Id taskIdParam) {
           this.apt = aptParam;
           this.taskId = taskIdParam;
         }
       }
-    
+
       public Boolean getVersion() {
         if (actionPlan.Action_Plan_Template__c != null) {
           ActionPlanTemplate__c tempApt = [SELECT LastModifiedDate FROM ActionPlanTemplate__c WHERE Id = :actionPlan.Action_Plan_Template__c];
@@ -205,7 +205,7 @@
         }
         return false;
       }
-    
+
       /**
        * The name of the parent record - show a different field based on SObject Type
        * @return  `String` name of the object related to this Action Plan
@@ -213,7 +213,7 @@
       public String getrelatedRecordName() {
         String objName = '';
         Id objId;
-    
+
         for (String f : ActionPlansUtilities.getCustomRelationshipFields()) {
           if (actionPlan.get(f) != null) {
             objId = (Id) actionPlan.get(f);
@@ -222,7 +222,7 @@
             break;
           }
         }
-    
+
         switch on objName {
           when 'Case' {
             Case c = [SELECT Id, Subject, CaseNumber FROM Case WHERE Id = :objId LIMIT 1];
@@ -239,7 +239,7 @@
           }
         }
       }
-    
+
       /**
        * Convert AP Task Record Type Id to Record Type Name
        * @return Record Type Name
@@ -254,7 +254,7 @@
         }
         return toReturn;
       }
-    
+
       public Boolean getCanShare() {
         return ActionPlansUtilities.canShareRecord(actionPlan.Id, actionPlan.OwnerId);
       }
@@ -420,25 +420,25 @@
     public static List &lt;Results&gt; execute (List&lt;Requests&gt; requestList) {
       List&lt;SObject&gt; inputCollection = requestList[0].inputCollection;
       SObject outputMember = inputCollection[0];
-  
+
       //Create a Results object to hold the return values
       Results response = new Results();
-  
+
       //Add the return values to the Results object
       response.outputMember = outputMember;
-  
-      //Wrap the Results object in a List container 
+
+      //Wrap the Results object in a List container
       //(an extra step added to allow this interface to also support bulkification)
       List&lt;Results&gt; responseWrapper= new List&lt;Results&gt;();
       responseWrapper.add(response);
-      return responseWrapper;    
+      return responseWrapper;
     }
-  
+
   public class Requests {
     @InvocableVariable(label='Records for Input' description='yourDescription' required=true)
     public List&lt;SObject&gt; inputCollection;
     }
-  
+
   public class Results {
     @InvocableVariable(label='Records for Output' description='yourDescription' required=true)
     public SObject outputMember;
@@ -447,7 +447,7 @@
 
   /**
   * SHOULD BE RECOGNIZED AS JAVA
-  * @author John Smith 
+  * @author John Smith
   */
   package l2f.gameserver.model;
 
@@ -496,7 +496,7 @@
         a.Name = new FooBar();
       }
     }
-    
+
     @TestVisible
     (SeeAllData=true)
     private void method2() {
@@ -504,7 +504,7 @@
         a.Name = a.Name.toLowerCase();
       }
     }
-    
+
     @future
     (label = true)
     private void method3() {
@@ -543,11 +543,11 @@
 
     @InvocableMethod(label='my invocable')
     public void moveTo(
-      integer x, 
-      integer y, 
+      integer x,
+      integer y,
       integer z
     ) {
-      
+
       Account a = new Account();
       a.Custom__c = 'stringvalue';
       insert a;
@@ -568,7 +568,7 @@
     (TRUEKING=trueking)
     private static void makeData(Boolean a){
       Custom__c c = new Custom__c();
-      
+
       for(Account a : acctLis ){
         ConnectApi.insert a;
       }
