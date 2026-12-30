@@ -4,7 +4,7 @@
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<title>Apex for Highlight.js: developer</title>
-		<link id="theme" rel="stylesheet" href="../src/themes/apex-monokai.css" />
+		<link id="theme" rel="stylesheet" href="../src/themes/monokai-apex.css" />
 		<style>
 			body {
 				font-family: system-ui, sans-serif;
@@ -208,7 +208,7 @@
 				languageSelect.append(new Option(name, name));
 			}
 			// The theme of this repository, which is also the first stylesheet of the page
-			const APEX_THEME = "apex-monokai";
+			const APEX_THEME = "monokai-apex";
 
 			function addThemes(label, themes) {
 				const group = document.createElement("optgroup");
@@ -218,10 +218,9 @@
 			}
 
 			const [themeFiles, builtInFiles] = await Promise.all([listFiles("../src/themes/"), listFiles(CDN_THEMES)]);
-			// monokai-apex.css only imports apex-monokai.css, so skip it.
 			addThemes(
 				"This repository",
-				themeFiles.filter((file) => file.endsWith(".css") && file !== "monokai-apex.css").map((file) => [file.replace(/\.css$/, ""), "../src/themes/" + file])
+				themeFiles.filter((file) => file.endsWith(".css")).map((file) => [file.replace(/\.css$/, ""), "../src/themes/" + file])
 			);
 			addThemes(
 				"Highlight.js",
